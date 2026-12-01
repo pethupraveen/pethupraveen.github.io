@@ -11,7 +11,13 @@ import {
   Check,
 } from "lucide-react";
 import { skillGroups } from "../data/profile.js";
-import { PageHeader, Section, SectionTitle, Card } from "../components/ui.jsx";
+import {
+  PageHeader,
+  Section,
+  SectionTitle,
+  Card,
+  Reveal,
+} from "../components/ui.jsx";
 
 const ICONS = {
   Store,
@@ -35,7 +41,7 @@ export default function Skills() {
       />
 
       <Section>
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <Reveal className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {skillGroups.map((group) => {
             const Icon = ICONS[group.icon] ?? Store;
             return (
@@ -72,7 +78,7 @@ export default function Skills() {
               </Card>
             );
           })}
-        </div>
+        </Reveal>
       </Section>
 
       <section className="border-t border-ink-100 bg-ink-50">
@@ -83,7 +89,7 @@ export default function Skills() {
             intro="The skills above are not separate tracks. They run as a single cycle across the catalog."
           />
 
-          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          <Reveal as="ol" className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {[
               ["List", "Create and maintain the listing on each channel."],
               ["Stock", "Monitor SKU availability and replenishment needs."],
@@ -103,7 +109,7 @@ export default function Skills() {
                 </Card>
               </li>
             ))}
-          </ol>
+          </Reveal>
         </div>
       </section>
     </>

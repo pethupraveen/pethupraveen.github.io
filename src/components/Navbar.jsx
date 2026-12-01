@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { Menu, X, Download, BarChart3 } from "lucide-react";
 import { profile } from "../data/profile.js";
@@ -16,6 +16,10 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
+  const headerRef = useRef(null);
+  const panelRef = useRef(null);
+  const toggleRef = useRef(null);
+  const wasOpen = useRef(false);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -43,6 +47,36 @@ export default function Navbar() {
     };
   }, [open]);
 
+  // Opening the sheet moves focus into it and closing it hands focus back to
+  // the toggle, so a keyboard user never lands behind the covered page.
+  useEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      panelRef.current?.querySelector("a[href]")?.focus();
+    } else if (wasOpen.current) {
+      wasOpen.current = false;
+      toggleRef.current?.focus();
+    }
+  }, [open]);
+
+  const trapFocus = (event) => {
+    if (!open || event.key !== "Tab") return;
+    const items = Array.from(
+      headerRef.current?.querySelectorAll("a[href], button") ?? []
+    ).filter((el) => el.offsetParent !== null);
+    if (items.length === 0) return;
+
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   const linkClass = ({ isActive }) =>
     [
       "relative rounded-lg px-3 py-2 text-sm font-medium transition-colors",
@@ -62,6 +96,8 @@ export default function Navbar() {
 
   return (
     <header
+      ref={headerRef}
+      onKeyDown={trapFocus}
       className={[
         "sticky top-0 z-40 w-full border-b bg-white/85 backdrop-blur-md backdrop-saturate-150 transition-colors",
         scrolled ? "border-ink-100" : "border-transparent",
@@ -109,6 +145,7 @@ export default function Navbar() {
 
         <button
           type="button"
+          ref={toggleRef}
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="mobile-nav"
@@ -120,7 +157,11 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <div id="mobile-nav" className="border-t border-ink-100 bg-white lg:hidden">
+        <div
+          id="mobile-nav"
+          ref={panelRef}
+          className="border-t border-ink-100 bg-white lg:hidden"
+        >
           <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
             {links.map((l) => (
               <NavLink

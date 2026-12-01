@@ -9,6 +9,13 @@ import {
 } from "recharts";
 import { salesTrend } from "../data/sampleData.js";
 
+// Recharts needs literal colour values, so the site's brand/ink tokens are
+// repeated here rather than referenced. Keep these in step with @theme.
+const BRAND_600 = "#2158e0";
+const BRAND_400 = "#6fa3fa";
+const INK_100 = "#e9edf2";
+const INK_500 = "#6b7789";
+
 // Loaded lazily so the hero text paints without waiting for the chart library.
 export default function HeroChart() {
   return (
@@ -16,36 +23,36 @@ export default function HeroChart() {
       <AreaChart data={salesTrend} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
         <defs>
           <linearGradient id="homeAmazon" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#2563eb" stopOpacity={0.35} />
-            <stop offset="100%" stopColor="#2563eb" stopOpacity={0} />
+            <stop offset="0%" stopColor={BRAND_600} stopOpacity={0.35} />
+            <stop offset="100%" stopColor={BRAND_600} stopOpacity={0} />
           </linearGradient>
           <linearGradient id="homeFlipkart" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#60a5fa" stopOpacity={0.3} />
-            <stop offset="100%" stopColor="#60a5fa" stopOpacity={0} />
+            <stop offset="0%" stopColor={BRAND_400} stopOpacity={0.3} />
+            <stop offset="100%" stopColor={BRAND_400} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke={INK_100} vertical={false} />
         <XAxis
           dataKey="week"
-          tick={{ fontSize: 11, fill: "#64748b" }}
+          tick={{ fontSize: 11, fill: INK_500 }}
           tickLine={false}
-          axisLine={{ stroke: "#e2e8f0" }}
+          axisLine={{ stroke: INK_100 }}
         />
-        <YAxis tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} />
+        <YAxis tick={{ fontSize: 11, fill: INK_500 }} tickLine={false} axisLine={false} />
         <Tooltip
-          contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0", fontSize: 12 }}
+          contentStyle={{ borderRadius: 12, border: `1px solid ${INK_100}`, fontSize: 12 }}
         />
         <Area
           type="monotone"
           dataKey="Amazon"
-          stroke="#2563eb"
+          stroke={BRAND_600}
           strokeWidth={2}
           fill="url(#homeAmazon)"
         />
         <Area
           type="monotone"
           dataKey="Flipkart"
-          stroke="#60a5fa"
+          stroke={BRAND_400}
           strokeWidth={2}
           fill="url(#homeFlipkart)"
         />

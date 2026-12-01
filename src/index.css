@@ -61,7 +61,9 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    /* Scrolling is driven in JS (App.jsx) so a route change can jump to the
+       top instantly while an in-page anchor still glides. A global smooth
+       scroll would animate every navigation. */
     -webkit-text-size-adjust: 100%;
   }
 
@@ -109,6 +111,32 @@
 
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Scroll reveal. The hidden state is scoped to .js, which main.jsx sets on
+     <html> before React renders: the pre-rendered HTML stays fully visible
+     when scripting is off or fails, and there is no flash when it works. */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 
   /* Short accent rule used above section eyebrows. */

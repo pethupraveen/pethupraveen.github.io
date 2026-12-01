@@ -22,7 +22,22 @@ function RouteEffects() {
   }, [pathname]);
 
   useEffect(() => {
-    if (hash) return;
+    // A client-side route change does not make the browser act on the hash,
+    // so deep links such as /projects#sales-mis-dashboard have to scroll
+    // themselves. Everything else lands at the top, instantly: animating a
+    // long page back up on every navigation only delays the new page.
+    if (hash) {
+      // A hash that matches nothing (the Reporting tabs use one to record the
+      // open tab) must leave the scroll position alone, not jump to the top.
+      const target = document.getElementById(hash.slice(1));
+      if (!target) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "start",
+      });
+      return;
+    }
     window.scrollTo(0, 0);
   }, [pathname, hash]);
 

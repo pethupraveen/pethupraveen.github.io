@@ -5,7 +5,14 @@ import {
   education,
   competencies,
 } from "../data/profile.js";
-import { PageHeader, Section, SectionTitle, Card, Pill } from "../components/ui.jsx";
+import {
+  PageHeader,
+  Section,
+  SectionTitle,
+  Card,
+  Pill,
+  Reveal,
+} from "../components/ui.jsx";
 
 export default function About() {
   return (
@@ -24,7 +31,7 @@ export default function About() {
           intro="Nine years of operational reporting, first across cable and broadcast distribution, now across marketplaces. The constant has been the same: take messy operational data, make it reliable, and put it in front of the people making the decisions."
         />
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-3">
+        <Reveal className="mt-8 grid gap-5 sm:grid-cols-3">
           {[
             {
               period: "2017 – 2021",
@@ -50,7 +57,7 @@ export default function About() {
               <p className="mt-2 text-sm leading-relaxed text-ink-700">{step.body}</p>
             </Card>
           ))}
-        </div>
+        </Reveal>
       </Section>
 
       {/* Experience */}
@@ -62,8 +69,8 @@ export default function About() {
           />
 
           <ol className="mt-10 space-y-6">
-            {experience.map((job) => (
-              <li key={job.company}>
+            {experience.map((job, i) => (
+              <Reveal as="li" key={job.company} delay={Math.min(i, 3) * 60}>
                 <Card className="relative overflow-hidden">
                   <span
                     className="absolute inset-y-0 left-0 w-1 bg-brand-600"
@@ -99,7 +106,7 @@ export default function About() {
                     ))}
                   </ul>
                 </Card>
-              </li>
+              </Reveal>
             ))}
           </ol>
         </div>
@@ -111,7 +118,7 @@ export default function About() {
           eyebrow="Core competencies"
           title="The skills these roles were built on"
         />
-        <div className="mt-8 flex flex-wrap gap-2.5">
+        <Reveal className="mt-8 flex flex-wrap gap-2.5">
           {competencies.map((c) => (
             <span
               key={c}
@@ -120,14 +127,14 @@ export default function About() {
               {c}
             </span>
           ))}
-        </div>
+        </Reveal>
       </Section>
 
       {/* Education */}
       <section className="border-t border-ink-100 bg-ink-50">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
           <SectionTitle eyebrow="Education" title="Academic background" />
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+          <Reveal className="mt-8 grid gap-5 sm:grid-cols-2">
             {education.map((e) => (
               <Card key={e.qualification}>
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600">
@@ -142,7 +149,7 @@ export default function About() {
                 </p>
               </Card>
             ))}
-          </div>
+          </Reveal>
 
           <div className="mt-10">
             <a

@@ -10,7 +10,7 @@ import {
   Check,
 } from "lucide-react";
 import { projects, projectCategories } from "../data/projects.js";
-import { PageHeader, Section, Card, Pill } from "../components/ui.jsx";
+import { PageHeader, Section, Card, Pill, Reveal } from "../components/ui.jsx";
 
 const ICONS = { BarChart3, Boxes, Smartphone, SearchCheck, Store };
 
@@ -69,11 +69,20 @@ export default function Projects() {
           })}
         </div>
 
-        <div className="mt-10 space-y-8">
-          {visible.map((p) => {
+        {/* Filtering replaces the list silently for sighted users; say what
+            happened for everyone else. */}
+        <p aria-live="polite" className="sr-only">
+          {visible.length} {visible.length === 1 ? "case study" : "case studies"}{" "}
+          shown{active === "All" ? "" : ` in ${active}`}.
+        </p>
+
+        {/* Keyed on the filter so a change re-runs the reveal rather than
+            swapping the content in place. */}
+        <div key={active} className="mt-10 space-y-8">
+          {visible.map((p, i) => {
             const Icon = ICONS[p.icon] ?? BarChart3;
             return (
-              <article key={p.id} id={p.id}>
+              <Reveal as="article" key={p.id} id={p.id} delay={Math.min(i, 3) * 60}>
                 <Card className="overflow-hidden p-0">
                   <div className="grid lg:grid-cols-[1fr_1.15fr]">
                     {/* Left: identity */}
@@ -165,7 +174,7 @@ export default function Projects() {
                     </div>
                   </div>
                 </Card>
-              </article>
+              </Reveal>
             );
           })}
         </div>

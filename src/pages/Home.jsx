@@ -16,7 +16,14 @@ import { Linkedin, Github } from "../components/BrandIcons.jsx";
 import { profile, marketplaces } from "../data/profile.js";
 import { projects } from "../data/projects.js";
 import { SAMPLE_NOTICE } from "../data/sampleData.js";
-import { Section, SectionTitle, Card, SampleBadge, Pill } from "../components/ui.jsx";
+import {
+  Section,
+  SectionTitle,
+  Card,
+  SampleBadge,
+  Pill,
+  Reveal,
+} from "../components/ui.jsx";
 
 const HeroChart = lazy(() => import("../components/HeroChart.jsx"));
 
@@ -189,32 +196,51 @@ export default function Home() {
 
       {/* Marketplace expertise */}
       <Section>
-        <SectionTitle
-          eyebrow="Marketplace expertise"
-          title="Operating the same catalog across four platforms"
-          intro="Each channel has its own catalog rules, stock handling and campaign tools. Day-to-day work keeps listings correct, in stock and priced consistently on all of them."
-        />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {marketplaces.map((m) => (
-            <Card key={m.name} hover>
-              <p className="text-lg font-bold tracking-tight text-navy-900">{m.name}</p>
-              <p className="mt-2 text-sm leading-relaxed text-ink-700">{m.detail}</p>
-            </Card>
-          ))}
-        </div>
+        <Reveal>
+          <SectionTitle
+            eyebrow="Marketplace expertise"
+            title="Operating the same catalog across four platforms"
+            intro="Each channel has its own catalog rules, stock handling and campaign tools. Day-to-day work keeps listings correct, in stock and priced consistently on all of them."
+          />
+        </Reveal>
+        {/* One divided panel rather than four separate cards: the channels are
+            facets of a single catalog, and the page already has two card grids. */}
+        <Reveal
+          delay={80}
+          className="mt-10 overflow-hidden rounded-2xl shadow-card ring-1 ring-ink-100"
+        >
+          <dl className="grid gap-px bg-ink-100 sm:grid-cols-2 lg:grid-cols-4">
+            {marketplaces.map((m) => (
+              <div
+                key={m.name}
+                className="bg-white p-6 transition-colors hover:bg-ink-50"
+              >
+                <dt className="text-base font-bold tracking-tight text-navy-900">
+                  {m.name}
+                </dt>
+                <dd className="mt-2 text-sm leading-relaxed text-ink-700">
+                  {m.detail}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
       </Section>
 
       {/* Capabilities */}
       <section className="border-y border-ink-100 bg-ink-50">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-          <SectionTitle
-            eyebrow="What I do"
-            title="Reporting, inventory and marketplace operations"
-            intro="The work sits between the marketplace back ends and the people who need to act on what they say."
-          />
+          <Reveal>
+            <SectionTitle
+              eyebrow="What I do"
+              title="Reporting, inventory and marketplace operations"
+              intro="The work sits between the marketplace back ends and the people who need to act on what they say."
+            />
+          </Reveal>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {capabilities.map(({ icon: Icon, title, body }) => (
-              <Card key={title} hover>
+            {capabilities.map(({ icon: Icon, title, body }, i) => (
+              <Reveal key={title} delay={(i % 3) * 70} className="h-full">
+              <Card hover className="h-full">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600">
                   <Icon size={19} aria-hidden="true" />
                 </span>
@@ -223,6 +249,7 @@ export default function Home() {
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ink-700">{body}</p>
               </Card>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -230,23 +257,28 @@ export default function Home() {
 
       {/* Project teaser */}
       <Section>
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <Reveal className="flex flex-wrap items-end justify-between gap-4">
           <SectionTitle
             eyebrow="Selected work"
             title="Dashboards and tools built for daily operations"
           />
           <Link
             to="/projects"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
+            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
           >
             View all case studies
-            <ArrowRight size={16} aria-hidden="true" />
+            <ArrowRight
+              size={16}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-0.5"
+            />
           </Link>
-        </div>
+        </Reveal>
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {projects.slice(0, 3).map((p) => (
-            <Card key={p.id} hover className="flex flex-col">
+          {projects.slice(0, 3).map((p, i) => (
+            <Reveal key={p.id} delay={i * 70} className="h-full">
+            <Card hover className="flex h-full flex-col">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-widest text-ink-300">
                   {p.number}
@@ -260,20 +292,25 @@ export default function Home() {
                 {p.tagline}
               </p>
               <Link
-                to="/projects"
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
+                to={`/projects#${p.id}`}
+                className="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
               >
                 Read the case study
-                <ArrowRight size={15} aria-hidden="true" />
+                <ArrowRight
+                  size={15}
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
               </Link>
             </Card>
+            </Reveal>
           ))}
         </div>
       </Section>
 
       {/* Contact CTA */}
       <Section className="pt-0">
-        <div className="relative overflow-hidden rounded-3xl bg-navy-900 px-6 py-12 text-white sm:px-12 sm:py-14">
+        <Reveal className="relative overflow-hidden rounded-3xl bg-navy-900 px-6 py-12 text-white sm:px-12 sm:py-14">
           <div className="grid-backdrop absolute inset-0" aria-hidden="true" />
           <div
             className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand-600/25 blur-3xl"
@@ -307,7 +344,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-        </div>
+        </Reveal>
       </Section>
     </>
   );

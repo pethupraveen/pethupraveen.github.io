@@ -1,4 +1,48 @@
+import { useEffect, useRef } from "react";
 import { Info } from "lucide-react";
+
+/**
+ * Reveals its children once they scroll into view. The visible state is a
+ * class rather than React state, so nothing re-renders and the pre-rendered
+ * markup hydrates unchanged. See the .reveal rules in index.css.
+ */
+export function Reveal({
+  children,
+  className = "",
+  delay = 0,
+  as: Tag = "div",
+  ...rest
+}) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // Anything already on screen (or sitting below a short page that never
+    // scrolls) is shown on the first callback, which fires immediately.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.classList.add("is-visible");
+        observer.disconnect();
+      },
+      { rootMargin: "0px 0px -8% 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <Tag
+      ref={ref}
+      className={`reveal ${className}`.trim()}
+      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+      {...rest}
+    >
+      {children}
+    </Tag>
+  );
+}
 
 export function PageHeader({ eyebrow, title, intro }) {
   return (

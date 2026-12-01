@@ -1,4 +1,4 @@
-import { useEffect, useState, lazy, Suspense } from "react";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PageHeader, Section, SampleDataNotice } from "../components/ui.jsx";
 import { SAMPLE_NOTICE } from "../data/sampleData.js";
@@ -90,9 +90,36 @@ export default function Reporting() {
     if (TABS.some((t) => t.id === id)) setActive(id);
   }, [hash]);
 
+  const tabRefs = useRef({});
+
   const select = (id) => {
     setActive(id);
     navigate(`/reporting#${id}`, { replace: true });
+  };
+
+  // role="tablist" promises arrow-key navigation with a single tab stop, so
+  // the keyboard has to behave the way the role says it does.
+  const onTabKeyDown = (event) => {
+    const current = TABS.findIndex((t) => t.id === active);
+    const last = TABS.length - 1;
+    let next;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      next = current === last ? 0 : current + 1;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      next = current === 0 ? last : current - 1;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = last;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    const id = TABS[next].id;
+    select(id);
+    tabRefs.current[id]?.focus();
   };
 
   const tab = TABS.find((t) => t.id === active) ?? TABS[0];
@@ -125,10 +152,15 @@ export default function Reporting() {
               <button
                 key={t.id}
                 id={`tab-${t.id}`}
+                ref={(el) => {
+                  tabRefs.current[t.id] = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
                 aria-controls={`panel-${t.id}`}
+                tabIndex={isActive ? 0 : -1}
+                onKeyDown={onTabKeyDown}
                 onClick={() => select(t.id)}
                 className={[
                   "rounded-full px-4 py-2 text-sm font-semibold transition-colors",
