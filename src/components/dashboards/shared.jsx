@@ -1,3 +1,6 @@
+import { ResponsiveContainer } from "recharts";
+import { Card, Stat } from "../ui.jsx";
+
 export const axisProps = {
   tick: { fontSize: 11, fill: "#64748b" },
   tickLine: false,
@@ -116,3 +119,92 @@ export const thNum = `${th} text-right`;
 export const td = "border-b border-ink-50 px-3 py-2.5 text-ink-700 align-middle";
 export const tdNum = `${td} text-right tabular-nums`;
 export const tdStrong = `${td} font-semibold text-navy-900`;
+
+export const STATUS_TONE = {
+  Live: "green",
+  "Low stock": "amber",
+  "Out of stock": "red",
+};
+
+export const URGENCY_TONE = {
+  Critical: "red",
+  High: "amber",
+  Medium: "neutral",
+};
+
+export const PO_TONE = {
+  Closed: "green",
+  "Partially received": "amber",
+  "In transit": "blue",
+  "Awaiting dispatch": "neutral",
+};
+
+export const LAUNCH_TONE = {
+  Live: "green",
+  Passed: "green",
+  Received: "green",
+  "Partially live": "amber",
+  "Partially received": "amber",
+  "Sample approved": "amber",
+  "Sample stage": "amber",
+  "PO raised": "blue",
+  "In development": "blue",
+  Draft: "neutral",
+  Pending: "amber",
+  "Not created": "neutral",
+  "Not started": "neutral",
+};
+
+export function ChartCard({
+  children,
+  title,
+  subtitle,
+  className = "",
+  height = 288,
+  chartWidth = "100%",
+  chartHeight = "100%",
+}) {
+  return (
+    <Card className={className}>
+      {title && (
+        <>
+          <h3 className="text-sm font-bold tracking-tight text-navy-900">{title}</h3>
+          {subtitle && <p className="mt-1 text-xs text-ink-500">{subtitle}</p>}
+        </>
+      )}
+      <div className="mt-5" style={{ height }}>
+        <ResponsiveContainer width={chartWidth} height={chartHeight}>
+          {children}
+        </ResponsiveContainer>
+      </div>
+    </Card>
+  );
+}
+
+export const chartDefaults = {
+  margin: { top: 4, right: 8, left: -18, bottom: 0 },
+  axisProps,
+  chartTooltip,
+  gridProps: { strokeDasharray: "3 3", stroke: "#e2e8f0", vertical: false },
+};
+
+export function DashboardLayout({
+  children,
+  filters,
+  stats,
+  className = "",
+}) {
+  return (
+    <div className={`space-y-6 ${className}`}>
+      {filters && <FilterBar>{filters}</FilterBar>}
+      {stats && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map((stat, i) => (
+            <Stat key={i} {...stat} />
+          ))}
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}

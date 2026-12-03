@@ -16,20 +16,16 @@ import {
   ToggleGroup,
   SearchFilter,
   TableWrap,
-  axisProps,
-  chartTooltip,
+  ChartCard,
+  chartDefaults,
+  DashboardLayout,
   th,
   thNum,
   td,
   tdNum,
   tdStrong,
+  STATUS_TONE,
 } from "./shared.jsx";
-
-const STATUS_TONE = {
-  Live: "green",
-  "Low stock": "amber",
-  "Out of stock": "red",
-};
 
 export default function SkuDashboard() {
   const [channel, setChannel] = useState("All");
@@ -70,87 +66,70 @@ export default function SkuDashboard() {
     [rows]
   );
 
+  const filters = (
+    <>
+      <ToggleGroup
+        label="Channel"
+        value={channel}
+        onChange={setChannel}
+        options={["All", ...channels].map((c) => ({ value: c, label: c }))}
+      />
+      <ToggleGroup
+        label="Category"
+        value={category}
+        onChange={setCategory}
+        options={["All", ...categories].map((c) => ({ value: c, label: c }))}
+      />
+      <ToggleGroup
+        label="Sort by"
+        value={sort}
+        onChange={setSort}
+        options={[
+          { value: "units30", label: "30-day units" },
+          { value: "units90", label: "90-day units" },
+          { value: "available", label: "Availability" },
+        ]}
+      />
+      <SearchFilter
+        id="sku-search"
+        label="Search SKU or product"
+        value={query}
+        onChange={setQuery}
+        placeholder="e.g. TG-SG24 or tempered"
+      />
+    </>
+  );
+
+  const stats = [
+    { label: "SKUs in view", value: String(rows.length), sub: "After filters" },
+    { label: "Units — 30 days", value: totals.units30.toLocaleString("en-IN"), sub: "Filtered total" },
+    { label: "Units — 90 days", value: totals.units90.toLocaleString("en-IN"), sub: "Filtered total" },
+    { label: "Out of stock", value: String(totals.outOfStock), sub: totals.top ? `Top SKU: ${totals.top.sku}` : "No SKUs in view" },
+  ];
+
   return (
-    <div className="space-y-6">
-      <FilterBar>
-        <ToggleGroup
-          label="Channel"
-          value={channel}
-          onChange={setChannel}
-          options={["All", ...channels].map((c) => ({ value: c, label: c }))}
-        />
-        <ToggleGroup
-          label="Category"
-          value={category}
-          onChange={setCategory}
-          options={["All", ...categories].map((c) => ({ value: c, label: c }))}
-        />
-        <ToggleGroup
-          label="Sort by"
-          value={sort}
-          onChange={setSort}
-          options={[
-            { value: "units30", label: "30-day units" },
-            { value: "units90", label: "90-day units" },
-            { value: "available", label: "Availability" },
-          ]}
-        />
-        <SearchFilter
-          id="sku-search"
-          label="Search SKU or product"
-          value={query}
-          onChange={setQuery}
-          placeholder="e.g. TG-SG24 or tempered"
-        />
-      </FilterBar>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="SKUs in view" value={String(rows.length)} sub="After filters" />
-        <Stat
-          label="Units — 30 days"
-          value={totals.units30.toLocaleString("en-IN")}
-          sub="Filtered total"
-        />
-        <Stat
-          label="Units — 90 days"
-          value={totals.units90.toLocaleString("en-IN")}
-          sub="Filtered total"
-        />
-        <Stat
-          label="Out of stock"
-          value={String(totals.outOfStock)}
-          sub={totals.top ? `Top SKU: ${totals.top.sku}` : "No SKUs in view"}
-        />
-      </div>
-
-      <Card>
-        <h3 className="text-sm font-bold tracking-tight text-navy-900">
-          SKU performance — 30-day vs 90-day
-        </h3>
-        <p className="mt-1 text-xs text-ink-500">
-          Top {chartData.length} SKUs in the current filter, sample data
-        </p>
-        <div className="mt-5 h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 4, right: 8, left: -18, bottom: 40 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis
-                dataKey="sku"
-                {...axisProps}
-                angle={-35}
-                textAnchor="end"
-                height={60}
-                interval={0}
-              />
-              <YAxis {...axisProps} axisLine={false} />
-              <Tooltip {...chartTooltip} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="30-day" fill="#2563eb" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="90-day" fill="#93c5fd" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </Card>
+    <DashboardLayout filters={filters} stats={stats}>
+      <ChartCard
+        title="SKU performance — 30-day vs 90-day"
+        subtitle={`Top ${chartData.length} SKUs in the current filter, sample data`}
+      >
+        <BarChart data={chartData} margin={{ top: 4, right: 8, left: -18, bottom: 40 }}>
+          <CartesianGrid {...chartDefaults.gridProps} />
+          <XAxis
+            dataKey="sku"
+            {...chartDefaults.axisProps}
+            angle={-35}
+            textAnchor="end"
+            height={60}
+            interval={0}
+          />
+          <YAxis {...chartDefaults.axisProps} axisLine={false} />
+          <Tooltip {...chartDefaults.chartTooltip} />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Bar dataKey="30-day" fill="#2563eb" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="90-day" fill="#93c5fd" radius={[6, 6, 0, 0]} />
+        </BarChart>
+      </ChartCard>
 
       <Card>
         <h3 className="text-sm font-bold tracking-tight text-navy-900">
@@ -195,6 +174,6 @@ export default function SkuDashboard() {
           </tbody>
         </TableWrap>
       </Card>
-    </div>
+    </DashboardLayout>
   );
 }

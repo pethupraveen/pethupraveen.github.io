@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Smartphone, Shield, Layers } from "lucide-react";
 import { compatibilityDb } from "../../data/sampleData.js";
 import { Card, Pill } from "../ui.jsx";
-import { FilterBar, SelectFilter, SearchFilter } from "./shared.jsx";
+import { FilterBar, SelectFilter, SearchFilter, DashboardLayout } from "./shared.jsx";
 
 export default function CompatibilityChecker() {
   const [brand, setBrand] = useState("All brands");
@@ -25,25 +25,27 @@ export default function CompatibilityChecker() {
       );
   }, [brand, query]);
 
-  return (
-    <div className="space-y-6">
-      <FilterBar>
-        <SelectFilter
-          id="compat-brand"
-          label="Brand"
-          value={brand}
-          onChange={setBrand}
-          options={brands}
-        />
-        <SearchFilter
-          id="compat-search"
-          label="Search model"
-          value={query}
-          onChange={setQuery}
-          placeholder="e.g. Model S24"
-        />
-      </FilterBar>
+  const filters = (
+    <>
+      <SelectFilter
+        id="compat-brand"
+        label="Brand"
+        value={brand}
+        onChange={setBrand}
+        options={brands}
+      />
+      <SearchFilter
+        id="compat-search"
+        label="Search model"
+        value={query}
+        onChange={setQuery}
+        placeholder="e.g. Model S24"
+      />
+    </>
+  );
 
+  return (
+    <DashboardLayout filters={filters}>
       <p className="text-xs text-ink-500">
         {results.length} {results.length === 1 ? "model" : "models"} in the database
         view. Model names, dimensions and SKU codes are placeholders.
@@ -129,6 +131,6 @@ export default function CompatibilityChecker() {
           </p>
         </Card>
       )}
-    </div>
+    </DashboardLayout>
   );
 }

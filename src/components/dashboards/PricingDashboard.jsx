@@ -15,8 +15,9 @@ import {
   FilterBar,
   ToggleGroup,
   TableWrap,
-  axisProps,
-  chartTooltip,
+  ChartCard,
+  chartDefaults,
+  DashboardLayout,
   th,
   thNum,
   td,
@@ -60,51 +61,46 @@ export default function PricingDashboard() {
     [rows]
   );
 
+  const filters = (
+    <ToggleGroup
+      label="Channel"
+      value={channel}
+      onChange={setChannel}
+      options={["All", ...channels].map((c) => ({ value: c, label: c }))}
+    />
+  );
+
+  const stats = [
+    { label: "SKUs tracked", value: String(rows.length), sub: "In current filter" },
+    { label: "Below market low", value: String(summary["Below market"]), sub: "Priced under the observed range" },
+    { label: "Within range", value: String(summary["Within range"]), sub: "Between market low and high" },
+    { label: "Above market high", value: String(summary["Above market"]), sub: "Review candidates" },
+  ];
+
   return (
-    <div className="space-y-6">
-      <FilterBar>
-        <ToggleGroup
-          label="Channel"
-          value={channel}
-          onChange={setChannel}
-          options={["All", ...channels].map((c) => ({ value: c, label: c }))}
-        />
-      </FilterBar>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="SKUs tracked" value={String(rows.length)} sub="In current filter" />
-        <Stat label="Below market low" value={String(summary["Below market"])} sub="Priced under the observed range" />
-        <Stat label="Within range" value={String(summary["Within range"])} sub="Between market low and high" />
-        <Stat label="Above market high" value={String(summary["Above market"])} sub="Review candidates" />
-      </div>
-
-      <Card>
-        <h3 className="text-sm font-bold tracking-tight text-navy-900">
-          Our price against the observed market range
-        </h3>
-        <p className="mt-1 text-xs text-ink-500">Rupees per unit, sample data</p>
-        <div className="mt-5 h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 4, right: 8, left: -10, bottom: 40 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis
-                dataKey="sku"
-                {...axisProps}
-                angle={-35}
-                textAnchor="end"
-                height={60}
-                interval={0}
-              />
-              <YAxis {...axisProps} axisLine={false} />
-              <Tooltip {...chartTooltip} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="Market low" fill="#cbd5e1" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="Our price" fill="#2563eb" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="Market high" fill="#93c5fd" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </Card>
+    <DashboardLayout filters={filters} stats={stats}>
+      <ChartCard
+        title="Our price against the observed market range"
+        subtitle="Rupees per unit, sample data"
+      >
+        <BarChart data={chartData} margin={{ top: 4, right: 8, left: -10, bottom: 40 }}>
+          <CartesianGrid {...chartDefaults.gridProps} />
+          <XAxis
+            dataKey="sku"
+            {...chartDefaults.axisProps}
+            angle={-35}
+            textAnchor="end"
+            height={60}
+            interval={0}
+          />
+          <YAxis {...chartDefaults.axisProps} axisLine={false} />
+          <Tooltip {...chartDefaults.chartTooltip} />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Bar dataKey="Market low" fill="#cbd5e1" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="Our price" fill="#2563eb" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="Market high" fill="#93c5fd" radius={[6, 6, 0, 0]} />
+        </BarChart>
+      </ChartCard>
 
       <Card>
         <h3 className="text-sm font-bold tracking-tight text-navy-900">
@@ -154,6 +150,6 @@ export default function PricingDashboard() {
           </tbody>
         </TableWrap>
       </Card>
-    </div>
+    </DashboardLayout>
   );
 }

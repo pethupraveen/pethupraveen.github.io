@@ -23,22 +23,17 @@ import {
   FilterBar,
   ToggleGroup,
   TableWrap,
-  axisProps,
-  chartTooltip,
+  ChartCard,
+  chartDefaults,
+  DashboardLayout,
   th,
   thNum,
   td,
   tdNum,
   tdStrong,
+  URGENCY_TONE,
+  PO_TONE,
 } from "./shared.jsx";
-
-const URGENCY_TONE = { Critical: "red", High: "amber", Medium: "neutral" };
-const PO_TONE = {
-  Closed: "green",
-  "Partially received": "amber",
-  "In transit": "blue",
-  "Awaiting dispatch": "neutral",
-};
 
 export default function InventoryDashboard() {
   const [category, setCategory] = useState("All");
@@ -59,74 +54,66 @@ export default function InventoryDashboard() {
     return { ordered, received, pending, open };
   }, [pos]);
 
+  const filters = (
+    <ToggleGroup
+      label="Category"
+      value={category}
+      onChange={setCategory}
+      options={["All", ...categories].map((c) => ({ value: c, label: c }))}
+    />
+  );
+
+  const stats = [
+    { label: "Stock ordered", value: totals.ordered.toLocaleString("en-IN"), sub: "Units on PO" },
+    { label: "Stock received", value: totals.received.toLocaleString("en-IN"), sub: "Units booked in" },
+    { label: "Pending stock", value: totals.pending.toLocaleString("en-IN"), sub: "Ordered minus received" },
+    { label: "Open purchase orders", value: String(totals.open), sub: "With pending quantity" },
+  ];
+
   return (
-    <div className="space-y-6">
-      <FilterBar>
-        <ToggleGroup
-          label="Category"
-          value={category}
-          onChange={setCategory}
-          options={["All", ...categories].map((c) => ({ value: c, label: c }))}
-        />
-      </FilterBar>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Stock ordered" value={totals.ordered.toLocaleString("en-IN")} sub="Units on PO" />
-        <Stat label="Stock received" value={totals.received.toLocaleString("en-IN")} sub="Units booked in" />
-        <Stat label="Pending stock" value={totals.pending.toLocaleString("en-IN")} sub="Ordered minus received" />
-        <Stat label="Open purchase orders" value={String(totals.open)} sub="With pending quantity" />
-      </div>
-
+    <DashboardLayout filters={filters} stats={stats}>
       <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <h3 className="text-sm font-bold tracking-tight text-navy-900">
-            Stock ordered, received and pending
-          </h3>
-          <p className="mt-1 text-xs text-ink-500">Units by month, sample data</p>
-          <div className="mt-5 h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={inventoryFlow} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="month" {...axisProps} />
-                <YAxis {...axisProps} axisLine={false} />
-                <Tooltip {...chartTooltip} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="ordered" name="Ordered" fill="#93c5fd" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="received" name="Received" fill="#2563eb" radius={[6, 6, 0, 0]} />
-                <Line
-                  type="monotone"
-                  dataKey="pending"
-                  name="Pending"
-                  stroke="#0b1b3a"
-                  strokeWidth={2}
-                  dot={{ r: 3 }}
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
+        <ChartCard
+          className="lg:col-span-3"
+          title="Stock ordered, received and pending"
+          subtitle="Units by month, sample data"
+        >
+          <ComposedChart data={inventoryFlow} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
+            <CartesianGrid {...chartDefaults.gridProps} />
+            <XAxis dataKey="month" {...chartDefaults.axisProps} />
+            <YAxis {...chartDefaults.axisProps} axisLine={false} />
+            <Tooltip {...chartDefaults.chartTooltip} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
+            <Bar dataKey="ordered" name="Ordered" fill="#93c5fd" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="received" name="Received" fill="#2563eb" radius={[6, 6, 0, 0]} />
+            <Line
+              type="monotone"
+              dataKey="pending"
+              name="Pending"
+              stroke="#0b1b3a"
+              strokeWidth={2}
+              dot={{ r: 3 }}
+            />
+          </ComposedChart>
+        </ChartCard>
 
-        <Card className="lg:col-span-2">
-          <h3 className="text-sm font-bold tracking-tight text-navy-900">
-            Inventory ageing
-          </h3>
-          <p className="mt-1 text-xs text-ink-500">Units by days on hand, sample data</p>
-          <div className="mt-5 h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={inventoryAgeing}
-                layout="vertical"
-                margin={{ top: 4, right: 16, left: 24, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
-                <XAxis type="number" {...axisProps} axisLine={false} />
-                <YAxis type="category" dataKey="bucket" width={86} {...axisProps} />
-                <Tooltip {...chartTooltip} />
-                <Bar dataKey="units" name="Units" fill="#2563eb" radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
+        <ChartCard
+          className="lg:col-span-2"
+          title="Inventory ageing"
+          subtitle="Units by days on hand, sample data"
+        >
+          <BarChart
+            data={inventoryAgeing}
+            layout="vertical"
+            margin={{ top: 4, right: 16, left: 24, bottom: 0 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
+            <XAxis type="number" {...chartDefaults.axisProps} axisLine={false} />
+            <YAxis type="category" dataKey="bucket" width={86} {...chartDefaults.axisProps} />
+            <Tooltip {...chartDefaults.chartTooltip} />
+            <Bar dataKey="units" name="Units" fill="#2563eb" radius={[0, 6, 6, 0]} />
+          </BarChart>
+        </ChartCard>
       </div>
 
       <Card>
@@ -205,6 +192,6 @@ export default function InventoryDashboard() {
           </tbody>
         </TableWrap>
       </Card>
-    </div>
+    </DashboardLayout>
   );
 }

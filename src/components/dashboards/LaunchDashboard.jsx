@@ -6,26 +6,12 @@ import {
   ToggleGroup,
   SelectFilter,
   TableWrap,
+  DashboardLayout,
   th,
   td,
   tdStrong,
+  LAUNCH_TONE,
 } from "./shared.jsx";
-
-const TONE = {
-  Live: "green",
-  Passed: "green",
-  Received: "green",
-  "Partially live": "amber",
-  "Partially received": "amber",
-  "Sample approved": "amber",
-  "Sample stage": "amber",
-  "PO raised": "blue",
-  "In development": "blue",
-  Draft: "neutral",
-  Pending: "amber",
-  "Not created": "neutral",
-  "Not started": "neutral",
-};
 
 export default function LaunchDashboard() {
   const [stage, setStage] = useState("All");
@@ -54,35 +40,37 @@ export default function LaunchDashboard() {
     return { upcoming, launched, live, pending };
   }, [rows]);
 
+  const filters = (
+    <>
+      <ToggleGroup
+        label="Launch stage"
+        value={stage}
+        onChange={setStage}
+        options={[
+          { value: "All", label: "All" },
+          { value: "Upcoming", label: "Upcoming" },
+          { value: "Launched", label: "Launched" },
+        ]}
+      />
+      <SelectFilter
+        id="launch-brand"
+        label="Brand"
+        value={brand}
+        onChange={setBrand}
+        options={brands}
+      />
+    </>
+  );
+
+  const stats = [
+    { label: "Upcoming models", value: String(totals.upcoming), sub: "Announced, not yet launched" },
+    { label: "Launched models", value: String(totals.launched), sub: "Already in market" },
+    { label: "Listings live", value: String(totals.live), sub: "Accessories live on channel" },
+    { label: "Listings pending", value: String(totals.pending), sub: "Draft, partial or not created" },
+  ];
+
   return (
-    <div className="space-y-6">
-      <FilterBar>
-        <ToggleGroup
-          label="Launch stage"
-          value={stage}
-          onChange={setStage}
-          options={[
-            { value: "All", label: "All" },
-            { value: "Upcoming", label: "Upcoming" },
-            { value: "Launched", label: "Launched" },
-          ]}
-        />
-        <SelectFilter
-          id="launch-brand"
-          label="Brand"
-          value={brand}
-          onChange={setBrand}
-          options={brands}
-        />
-      </FilterBar>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Upcoming models" value={String(totals.upcoming)} sub="Announced, not yet launched" />
-        <Stat label="Launched models" value={String(totals.launched)} sub="Already in market" />
-        <Stat label="Listings live" value={String(totals.live)} sub="Accessories live on channel" />
-        <Stat label="Listings pending" value={String(totals.pending)} sub="Draft, partial or not created" />
-      </div>
-
+    <DashboardLayout filters={filters} stats={stats}>
       <Card>
         <h3 className="text-sm font-bold tracking-tight text-navy-900">
           Mobile model launch tracker
@@ -117,19 +105,19 @@ export default function LaunchDashboard() {
                 </td>
                 <td className={td}>{r.launchDate}</td>
                 <td className={td}>
-                  <Pill tone={TONE[r.backCover] ?? "neutral"}>{r.backCover}</Pill>
+                  <Pill tone={LAUNCH_TONE[r.backCover] ?? "neutral"}>{r.backCover}</Pill>
                 </td>
                 <td className={td}>
-                  <Pill tone={TONE[r.temperedGlass] ?? "neutral"}>{r.temperedGlass}</Pill>
+                  <Pill tone={LAUNCH_TONE[r.temperedGlass] ?? "neutral"}>{r.temperedGlass}</Pill>
                 </td>
                 <td className={td}>
-                  <Pill tone={TONE[r.procurement] ?? "neutral"}>{r.procurement}</Pill>
+                  <Pill tone={LAUNCH_TONE[r.procurement] ?? "neutral"}>{r.procurement}</Pill>
                 </td>
                 <td className={td}>
-                  <Pill tone={TONE[r.qc] ?? "neutral"}>{r.qc}</Pill>
+                  <Pill tone={LAUNCH_TONE[r.qc] ?? "neutral"}>{r.qc}</Pill>
                 </td>
                 <td className={td}>
-                  <Pill tone={TONE[r.listing] ?? "neutral"}>{r.listing}</Pill>
+                  <Pill tone={LAUNCH_TONE[r.listing] ?? "neutral"}>{r.listing}</Pill>
                 </td>
               </tr>
             ))}
@@ -143,6 +131,6 @@ export default function LaunchDashboard() {
           </tbody>
         </TableWrap>
       </Card>
-    </div>
+    </DashboardLayout>
   );
 }

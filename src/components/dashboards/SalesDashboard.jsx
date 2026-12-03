@@ -23,7 +23,7 @@ import {
   listingStatusColors,
 } from "../../data/sampleData.js";
 import { Card, Stat } from "../ui.jsx";
-import { FilterBar, ToggleGroup, chartTooltip, axisProps } from "./shared.jsx";
+import { FilterBar, ToggleGroup, ChartCard, chartDefaults, DashboardLayout } from "./shared.jsx";
 
 export default function SalesDashboard() {
   const [period, setPeriod] = useState("30");
@@ -63,131 +63,102 @@ export default function SalesDashboard() {
 
   const trendKeys = channel === "All" ? channels : [channel];
 
+  const filters = (
+    <>
+      <ToggleGroup
+        label="Period"
+        value={period}
+        onChange={setPeriod}
+        options={[
+          { value: "30", label: "30 days" },
+          { value: "90", label: "90 days" },
+        ]}
+      />
+      <ToggleGroup
+        label="Channel"
+        value={channel}
+        onChange={setChannel}
+        options={["All", ...channels].map((c) => ({ value: c, label: c }))}
+      />
+    </>
+  );
+
+  const stats = [
+    { label: `Units — ${period} days`, value: totals.units.toLocaleString("en-IN"), sub: channel === "All" ? "All channels" : channel },
+    { label: "Orders — 30 days", value: totals.orders.toLocaleString("en-IN"), sub: "Sample order count" },
+    { label: "Active listings", value: totals.listings.toLocaleString("en-IN"), sub: "Live SKU count" },
+    { label: "Daily run rate shift", value: `${totals.shift >= 0 ? "+" : ""}${totals.shift.toFixed(1)}%`, sub: "30-day pace vs 90-day pace" },
+  ];
+
   return (
-    <div className="space-y-6">
-      <FilterBar>
-        <ToggleGroup
-          label="Period"
-          value={period}
-          onChange={setPeriod}
-          options={[
-            { value: "30", label: "30 days" },
-            { value: "90", label: "90 days" },
-          ]}
-        />
-        <ToggleGroup
-          label="Channel"
-          value={channel}
-          onChange={setChannel}
-          options={["All", ...channels].map((c) => ({ value: c, label: c }))}
-        />
-      </FilterBar>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
-          label={`Units — ${period} days`}
-          value={totals.units.toLocaleString("en-IN")}
-          sub={channel === "All" ? "All channels" : channel}
-        />
-        <Stat
-          label="Orders — 30 days"
-          value={totals.orders.toLocaleString("en-IN")}
-          sub="Sample order count"
-        />
-        <Stat
-          label="Active listings"
-          value={totals.listings.toLocaleString("en-IN")}
-          sub="Live SKU count"
-        />
-        <Stat
-          label="Daily run rate shift"
-          value={`${totals.shift >= 0 ? "+" : ""}${totals.shift.toFixed(1)}%`}
-          sub="30-day pace vs 90-day pace"
-        />
-      </div>
-
+    <DashboardLayout filters={filters} stats={stats}>
       <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <h3 className="text-sm font-bold tracking-tight text-navy-900">
-            Channel-wise sales — 30-day vs 90-day
-          </h3>
-          <p className="mt-1 text-xs text-ink-500">Units sold, sample data</p>
-          <div className="mt-5 h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={compareData} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="channel" {...axisProps} />
-                <YAxis {...axisProps} axisLine={false} />
-                <Tooltip {...chartTooltip} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="30-day" fill="#2563eb" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="90-day" fill="#93c5fd" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
+        <ChartCard
+          className="lg:col-span-3"
+          title="Channel-wise sales — 30-day vs 90-day"
+          subtitle="Units sold, sample data"
+        >
+          <BarChart data={compareData} margin={chartDefaults.margin}>
+            <CartesianGrid {...chartDefaults.gridProps} />
+            <XAxis dataKey="channel" {...chartDefaults.axisProps} />
+            <YAxis {...chartDefaults.axisProps} axisLine={false} />
+            <Tooltip {...chartDefaults.chartTooltip} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
+            <Bar dataKey="30-day" fill="#2563eb" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="90-day" fill="#93c5fd" radius={[6, 6, 0, 0]} />
+          </BarChart>
+        </ChartCard>
 
-        <Card className="lg:col-span-2">
-          <h3 className="text-sm font-bold tracking-tight text-navy-900">
-            Listing status split
-          </h3>
-          <p className="mt-1 text-xs text-ink-500">Catalog-wide, sample data</p>
-          <div className="mt-5 h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={listingStatus}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius="52%"
-                  outerRadius="82%"
-                  paddingAngle={2}
-                >
-                  {listingStatus.map((entry, i) => (
-                    <Cell
-                      key={entry.name}
-                      fill={listingStatusColors[i % listingStatusColors.length]}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip {...chartTooltip} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-      </div>
-
-      <Card>
-        <h3 className="text-sm font-bold tracking-tight text-navy-900">
-          Sales trend — weekly units
-        </h3>
-        <p className="mt-1 text-xs text-ink-500">
-          {channel === "All" ? "All channels" : channel}, sample data
-        </p>
-        <div className="mt-5 h-72">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={salesTrend} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="week" {...axisProps} />
-              <YAxis {...axisProps} axisLine={false} />
-              <Tooltip {...chartTooltip} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              {trendKeys.map((c) => (
-                <Line
-                  key={c}
-                  type="monotone"
-                  dataKey={c}
-                  stroke={channelColors[c]}
-                  strokeWidth={2}
-                  dot={false}
-                  activeDot={{ r: 4 }}
+        <ChartCard
+          className="lg:col-span-2"
+          title="Listing status split"
+          subtitle="Catalog-wide, sample data"
+        >
+          <PieChart>
+            <Pie
+              data={listingStatus}
+              dataKey="value"
+              nameKey="name"
+              innerRadius="52%"
+              outerRadius="82%"
+              paddingAngle={2}
+            >
+              {listingStatus.map((entry, i) => (
+                <Cell
+                  key={entry.name}
+                  fill={listingStatusColors[i % listingStatusColors.length]}
                 />
               ))}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </Card>
-    </div>
+            </Pie>
+            <Tooltip {...chartDefaults.chartTooltip} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
+          </PieChart>
+        </ChartCard>
+      </div>
+
+      <ChartCard
+        title="Sales trend — weekly units"
+        subtitle={channel === "All" ? "All channels" : channel}
+      >
+        <LineChart data={salesTrend} margin={chartDefaults.margin}>
+          <CartesianGrid {...chartDefaults.gridProps} />
+          <XAxis dataKey="week" {...chartDefaults.axisProps} />
+          <YAxis {...chartDefaults.axisProps} axisLine={false} />
+          <Tooltip {...chartDefaults.chartTooltip} />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+          {trendKeys.map((c) => (
+            <Line
+              key={c}
+              type="monotone"
+              dataKey={c}
+              stroke={channelColors[c]}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4 }}
+            />
+          ))}
+        </LineChart>
+      </ChartCard>
+    </DashboardLayout>
   );
 }
