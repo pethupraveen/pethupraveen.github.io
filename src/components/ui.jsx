@@ -1,4 +1,4 @@
-import { useEffect, useRef, useId } from "react";
+import React, { useEffect, useRef, useId, forwardRef } from "react";
 import { Info, ChevronDown } from "lucide-react";
 
 /**
@@ -176,6 +176,14 @@ export function Pill({ children, tone = "neutral", className = "" }) {
   );
 }
 
+// Button base component with forwardRef for asChild pattern
+const ButtonBase = forwardRef((props, ref) => {
+  const { children, className = "", ...rest } = props;
+  return <button ref={ref} className={className} {...rest}>{children}</button>;
+});
+
+ButtonBase.displayName = "ButtonBase";
+
 export function Button({
   children,
   variant = "primary",
@@ -191,20 +199,19 @@ export function Button({
   const classNameStr = [baseClass, variantClass, sizeClass, className].filter(Boolean).join(" ");
 
   if (asChild) {
-    // When used as child, we expect the child to be a Link or similar
-    return (
-      <span className={classNameStr} {...props}>
-        {children}
-      </span>
-    );
+    // Use forwardRef to properly pass ref to child component (e.g., Link, RouterLink)
+    return <ButtonBase ref={props.ref} className={classNameStr} {...props}>{children}</ButtonBase>;
   }
 
-  return (
-    <button className={classNameStr} {...props}>
-      {children}
-    </button>
-  );
+  return <ButtonBase ref={props.ref} className={classNameStr} {...props}>{children}</ButtonBase>;
 }
+
+const LinkButtonBase = forwardRef((props, ref) => {
+  const { children, className = "", ...rest } = props;
+  return <a ref={ref} className={className} {...rest}>{children}</a>;
+});
+
+LinkButtonBase.displayName = "LinkButtonBase";
 
 export function LinkButton({
   children,
@@ -221,9 +228,9 @@ export function LinkButton({
   const classNameStr = [baseClass, variantClass, sizeClass, className].filter(Boolean).join(" ");
 
   return (
-    <a className={classNameStr} href={to} {...props}>
+    <LinkButtonBase ref={props.ref} className={classNameStr} href={to} {...props}>
       {children}
-    </a>
+    </LinkButtonBase>
   );
 }
 
@@ -486,22 +493,49 @@ export function Tabs({
   activeTab,
   onChange,
   className = "",
+  ariaLabel,
 }) {
-  const tabIds = tabs.map((t) => `tab-${t.id}`);
-  const panelIds = tabs.map((t) => `panel-${t.id}`);
+  // Generate stable IDs from index to avoid requiring tabs to have id
+  const tabIds = tabs.map((_, i) => `tab-${i}`);
+  const panelIds = tabs.map((_, i) => `panel-${i}`);
+  const activeIndex = tabs.findIndex((t) => t.id === activeTab) || 0;
+
+  const handleKeyDown = (e, index) => {
+    let newIndex = index;
+    switch (e.key) {
+      case "ArrowRight":
+        newIndex = (index + 1) % tabs.length;
+        break;
+      case "ArrowLeft":
+        newIndex = (index - 1 + tabs.length) % tabs.length;
+        break;
+      case "Home":
+        newIndex = 0;
+        break;
+      case "End":
+        newIndex = tabs.length - 1;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    onChange(tabs[newIndex].id);
+    // Focus will be handled by the component re-rendering
+  };
 
   return (
-    <div className={className} role="tablist" aria-label={tabs[0]?.label || "Tabs"}>
-      <div className="tabs-list">
+    <div className={className} role="tablist" aria-label={ariaLabel || tabs[0]?.label || "Tabs"}>
+      <div className="tabs-list" role="presentation">
         {tabs.map((tab, index) => (
           <button
             key={tab.id}
             id={tabIds[index]}
             role="tab"
-            aria-selected={tab.id === activeTab}
+            aria-selected={index === activeIndex}
             aria-controls={panelIds[index]}
-            tabIndex={tab.id === activeTab ? 0 : -1}
+            tabIndex={index === activeIndex ? 0 : -1}
             onClick={() => onChange(tab.id)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
             className="tab"
           >
             {tab.label}
@@ -509,13 +543,13 @@ export function Tabs({
         ))}
       </div>
       <div
-        id={panelIds[tabs.findIndex((t) => t.id === activeTab)]}
+        id={panelIds[activeIndex]}
         role="tabpanel"
-        aria-labelledby={tabIds[tabs.findIndex((t) => t.id === activeTab)]}
-        tabIndex={-1}
+        aria-labelledby={tabIds[activeIndex]}
+        tabIndex={0}
         className="tab-panel"
       >
-        {tabs.find((t) => t.id === activeTab)?.children}
+        {tabs[activeIndex]?.children}
       </div>
     </div>
   );
@@ -534,3 +568,351 @@ export function SkipLink({ href = "#main" }) {
     </a>
   );
 }
+
+// ==========================================================================
+// ARIA LIVE REGION — For dynamic content announcements
+// ==========================================================================
+export function LiveRegion({ children, politeness = "polite" }) {
+  return (
+    <div role="status" aria-live={politeness} aria-atomic="true" className="sr-only">
+      {children}
+    </div>
+  );
+}
+
+// ==========================================================================
+// FOCUS TRAP — For modals, drawers, dropdowns
+// ==========================================================================
+export function FocusTrap({ children, active = true, onDeactivate }) {
+  const containerRef = useRef(null);
+  const previousActiveElement = useRef(null);
+
+  useEffect(() => {
+    if (!active) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    previousActiveElement.current = document.activeElement;
+
+    const focusableSelectors = [
+      'a[href]', 'button', 'textarea', 'input', 'select',
+      '[tabindex]:not([tabindex="-1"])', '[contenteditable="true"]'
+    ].join(', ');
+
+    const focusableElements = container.querySelectorAll(focusableSelectors);
+    const firstFocusable = focusableElements[0];
+    const lastFocusable = focusableElements[focusableElements.length - 1];
+
+    // Focus first element
+    if (firstFocusable) firstFocusable.focus();
+
+    const handleKeyDown = (e) => {
+      if (e.key !== "Tab") return;
+      if (e.shiftKey) {
+        if (document.activeElement === firstFocusable) {
+          e.preventDefault();
+          lastFocusable?.focus();
+        }
+      } else {
+        if (document.activeElement === lastFocusable) {
+          e.preventDefault();
+          firstFocusable?.focus();
+        }
+      }
+    };
+
+    container.addEventListener("keydown", handleKeyDown);
+    return () => {
+      container.removeEventListener("keydown", handleKeyDown);
+      if (onDeactivate) onDeactivate();
+      // Restore focus to trigger element
+      if (previousActiveElement.current && previousActiveElement.current !== document.body) {
+        previousActiveElement.current.focus();
+      }
+    };
+  }, [active, onDeactivate]);
+
+  return <div ref={containerRef}>{children}</div>;
+}
+
+// ==========================================================================
+// DIALOG / MODAL — Accessible dialog with focus management
+// ==========================================================================
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  className = "",
+  size = "md",
+}) {
+  if (!open) return null;
+
+  const sizeClasses = {
+    sm: "max-w-md",
+    md: "max-w-lg",
+    lg: "max-w-2xl",
+    xl: "max-w-4xl",
+    full: "max-w-[90vw]",
+  };
+
+  return (
+    <FocusTrap active onDeactivate={onClose}>
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 z-[var(--z-modal-backdrop)] bg-ink-950/60 animate-fade-in"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      {/* Dialog */}
+      <div
+        className={`
+          fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4
+          animate-scale-in ${sizeClasses[size]}
+        `}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? "dialog-title" : undefined}
+        aria-describedby={description ? "dialog-description" : undefined}
+      >
+        <div className={`w-full ${className} card bg-surface-0 shadow-4`}>
+          {(title || description) && (
+            <div className="chart-card-header">
+              {title && <h2 id="dialog-title" className="text-lg font-bold text-ink-900">{title}</h2>}
+              {description && <p id="dialog-description" className="text-sm text-ink-600 mt-1">{description}</p>}
+            </div>
+          )}
+          <div className="p-6">{children}</div>
+        </div>
+      </div>
+    </FocusTrap>
+  );
+}
+
+// ==========================================================================
+// ALERT / TOAST — Accessible notifications
+// ==========================================================================
+export function Alert({
+  variant = "info",
+  title,
+  children,
+  onDismiss,
+  dismissible = true,
+  className = "",
+}) {
+  const variantClasses = {
+    info: "border-info-200 bg-info-50 text-info-900",
+    success: "border-success-200 bg-success-50 text-success-900",
+    warning: "border-warning-200 bg-warning-50 text-warning-900",
+    error: "border-error-200 bg-error-50 text-error-900",
+  };
+
+  const icons = {
+    info: <Info size={20} aria-hidden="true" />,
+    success: <span role="img" aria-label="Success">✓</span>,
+    warning: <span role="img" aria-label="Warning">⚠</span>,
+    error: <span role="img" aria-label="Error">✕</span>,
+  };
+
+  return (
+    <div
+      className={`flex gap-3 p-4 rounded-xl border ${variantClasses[variant]} ${className}`}
+      role="alert"
+      aria-live={variant === "error" ? "assertive" : "polite"}
+    >
+      <div className="flex-shrink-0">{icons[variant]}</div>
+      <div className="flex-1 min-w-0">
+        {title && <p className="font-semibold">{title}</p>}
+        <p className="text-sm mt-1">{children}</p>
+      </div>
+      {dismissible && onDismiss && (
+        <button
+          onClick={onDismiss}
+          className="flex-shrink-0 p-1 rounded hover:bg-black/10 transition-colors"
+          aria-label="Dismiss"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ==========================================================================
+// FORM FIELD WRAPPER — Consistent form field with validation
+// ==========================================================================
+export function FormField({
+  label,
+  required = false,
+  error,
+  helpText,
+  children,
+  className = "",
+  id,
+}) {
+  const fieldId = id || useId();
+  const errorId = error ? `${fieldId}-error` : undefined;
+  const helpId = helpText ? `${fieldId}-help` : undefined;
+  const describedBy = [errorId, helpId].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <div className={`form-field ${className}`}>
+      <label htmlFor={fieldId} className="label">
+        {label}
+        {required && <span className="text-error-500 ml-1" aria-hidden="true">*</span>}
+      </label>
+      {React.isValidElement(children) ? (
+        React.cloneElement(children, {
+          id: fieldId,
+          "aria-invalid": error ? "true" : "false",
+          "aria-describedby": describedBy,
+          "aria-required": required ? "true" : "false",
+        })
+      ) : (
+        children
+      )}
+      {error && (
+        <p id={errorId} className="error-text" role="alert">
+          {error}
+        </p>
+      )}
+      {helpText && !error && (
+        <p id={helpId} className="help-text">{helpText}</p>
+      )}
+    </div>
+  );
+}
+
+// ==========================================================================
+// SELECT COMPONENT — Accessible select wrapper
+// ==========================================================================
+export function Select({
+  label,
+  required = false,
+  error,
+  helpText,
+  options,
+  placeholder,
+  className = "",
+  ...props
+}) {
+  const fieldId = props.id || useId();
+  const errorId = error ? `${fieldId}-error` : undefined;
+  const helpId = helpText ? `${fieldId}-help` : undefined;
+  const describedBy = [errorId, helpId].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <FormField label={label} required={required} error={error} helpText={helpText} id={fieldId}>
+      <select
+        id={fieldId}
+        className={`input select ${error ? "input-error" : ""} ${className}`}
+        aria-invalid={error ? "true" : "false"}
+        aria-describedby={describedBy}
+        aria-required={required ? "true" : "false"}
+        {...props}
+      >
+        {placeholder && <option value="" disabled>{placeholder}</option>}
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </FormField>
+  );
+}
+
+// ==========================================================================
+// CHECKBOX / RADIO — Accessible form controls
+// ==========================================================================
+export function Checkbox({
+  label,
+  required = false,
+  error,
+  helpText,
+  className = "",
+  ...props
+}) {
+  const fieldId = props.id || useId();
+  const errorId = error ? `${fieldId}-error` : undefined;
+  const helpId = helpText ? `${fieldId}-help` : undefined;
+  const describedBy = [errorId, helpId].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <div className="form-field">
+      <div className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          id={fieldId}
+          className="mt-1 h-4 w-4 rounded border-ink-300 text-brand-600 focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+          aria-invalid={error ? "true" : "false"}
+          aria-describedby={describedBy}
+          aria-required={required ? "true" : "false"}
+          {...props}
+        />
+        <div className="flex-1">
+          <label htmlFor={fieldId} className="label cursor-pointer">
+            {label}
+            {required && <span className="text-error-500 ml-1" aria-hidden="true">*</span>}
+          </label>
+          {helpText && !error && <p className="help-text mt-1">{helpText}</p>}
+          {error && <p id={errorId} className="error-text mt-1" role="alert">{error}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function RadioGroup({
+  label,
+  required = false,
+  error,
+  helpText,
+  options,
+  value,
+  onChange,
+  className = "",
+  name,
+  orientation = "vertical",
+}) {
+  const groupId = name || useId();
+  const errorId = error ? `${groupId}-error` : undefined;
+  const helpId = helpText ? `${groupId}-help` : undefined;
+  const describedBy = [errorId, helpId].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <fieldset className={`form-field ${className}`} role="radiogroup" aria-labelledby={`${groupId}-label`} aria-describedby={describedBy} aria-required={required ? "true" : "false"}>
+      <legend id={`${groupId}-label`} className="label">
+        {label}
+        {required && <span className="text-error-500 ml-1" aria-hidden="true">*</span>}
+      </legend>
+      <div className={orientation === "horizontal" ? "flex flex-wrap gap-4" : "space-y-2"}>
+        {options.map((option) => (
+          <label key={option.value} className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="radio"
+              name={groupId}
+              value={option.value}
+              checked={value === option.value}
+              onChange={(e) => onChange(e.target.value)}
+              className="h-4 w-4 rounded-full border-ink-300 text-brand-600 focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+              aria-invalid={error ? "true" : "false"}
+            />
+            <span className="text-sm text-ink-700">{option.label}</span>
+          </label>
+        ))}
+      </div>
+      {helpText && !error && <p id={`${groupId}-help`} className="help-text">{helpText}</p>}
+      {error && <p id={errorId} className="error-text" role="alert">{error}</p>}
+    </fieldset>
+  );
+}
+
+// ==========================================================================
+// VISUALLY HIDDEN — For screen reader only content
+// ==========================================================================
+export function VisuallyHidden({ children }) {
+  return <span className="sr-only">{children}</span>;
+}
+
