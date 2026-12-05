@@ -163,7 +163,7 @@ export default function Reporting() {
                 onKeyDown={onTabKeyDown}
                 onClick={() => select(t.id)}
                 className={[
-                  "rounded-full px-4 py-2 text-sm font-semibold transition-colors",
+                  "rounded-md px-4 py-2 text-sm font-semibold transition-colors",
                   isActive
                     ? "bg-navy-900 text-white"
                     : "border border-ink-100 bg-white text-ink-700 hover:border-brand-300 hover:text-navy-900",

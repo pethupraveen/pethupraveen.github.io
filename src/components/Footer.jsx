@@ -7,11 +7,11 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-24 bg-navy-900 text-white">
+    <footer className="mt-24 bg-ink-950 text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
         <div>
-          <p className="text-lg font-bold tracking-tight">{profile.name}</p>
-          <p className="mt-1 text-sm font-medium text-brand-300">{profile.title}</p>
+          <p className="text-lg font-semibold tracking-tight">{profile.name}</p>
+          <p className="mt-1 font-mono text-xs text-brand-300">{profile.title}</p>
           <p className="mt-4 flex items-center gap-2 text-sm text-ink-300">
             <MapPin size={15} aria-hidden="true" />
             {profile.location}
@@ -19,7 +19,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">
+          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-brand-300">
             Pages
           </p>
           <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
@@ -41,7 +41,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">
+          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-brand-300">
             Contact
           </p>
           <ul className="mt-4 space-y-3 text-sm">

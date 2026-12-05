@@ -28,7 +28,7 @@ export function FilterBar({ children }) {
 export function ToggleGroup({ label, value, onChange, options }) {
   return (
     <div>
-      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-ink-500">
+      <p className="mb-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-500">
         {label}
       </p>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
@@ -61,7 +61,7 @@ export function SelectFilter({ label, value, onChange, options, id }) {
     <div>
       <label
         htmlFor={id}
-        className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-ink-500"
+        className="mb-2 block font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-500"
       >
         {label}
       </label>
@@ -86,7 +86,7 @@ export function SearchFilter({ label, value, onChange, placeholder, id }) {
     <div className="min-w-[14rem] flex-1">
       <label
         htmlFor={id}
-        className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-ink-500"
+        className="mb-2 block font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-500"
       >
         {label}
       </label>
@@ -114,7 +114,7 @@ export function TableWrap({ children, caption }) {
 }
 
 export const th =
-  "border-b border-ink-100 px-3 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500 whitespace-nowrap";
+  "border-b border-ink-100 px-3 py-2.5 text-left font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-500 whitespace-nowrap";
 export const thNum = `${th} text-right`;
 export const td = "border-b border-ink-50 px-3 py-2.5 text-ink-700 align-middle";
 export const tdNum = `${td} text-right tabular-nums`;

@@ -4,7 +4,6 @@ import {
   Download,
   ArrowRight,
   Mail,
-  MapPin,
   Store,
   ShoppingBag,
   Boxes,
@@ -13,7 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Linkedin, Github } from "../components/BrandIcons.jsx";
-import { profile, marketplaces } from "../data/profile.js";
+import { profile, marketplaces, experience } from "../data/profile.js";
 import { projects } from "../data/projects.js";
 import { SAMPLE_NOTICE } from "../data/sampleData.js";
 import {
@@ -23,9 +22,22 @@ import {
   SampleBadge,
   Pill,
   Reveal,
+  ColumnRuler,
 } from "../components/ui.jsx";
 
 const HeroChart = lazy(() => import("../components/HeroChart.jsx"));
+
+const focusAreas = profile.subtitle.split("|").map((s) => s.trim());
+
+// Every value here comes from the resume data — nothing invented.
+const reportingSince = experience.at(-1).period.slice(0, 4);
+const currentRole = experience.find((e) => e.current);
+const heroFacts = [
+  ["Location", profile.location.split(",")[0]],
+  ["Channels", String(marketplaces.length)],
+  ["Reporting since", reportingSince],
+  ["Current", currentRole ? currentRole.company.replace(/( India)? Pvt Ltd$/, "") : "—"],
+];
 
 const capabilities = [
   {
@@ -63,134 +75,159 @@ const capabilities = [
 export default function Home() {
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-navy-900 text-white">
-        <div className="grid-backdrop absolute inset-0" aria-hidden="true" />
-        <div
-          className="absolute -left-40 top-10 h-96 w-96 rounded-full bg-brand-600/25 blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute -right-32 -bottom-24 h-96 w-96 rounded-full bg-brand-500/15 blur-3xl"
-          aria-hidden="true"
-        />
+      {/* Hero — a light "sheet": column ruler, grid paper, facts as a data row */}
+      <section className="relative overflow-hidden border-b border-grid-strong bg-white">
+        <ColumnRuler />
+        <div className="grid-paper absolute inset-x-0 bottom-0 top-6" aria-hidden="true" />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.05fr_1fr]">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.08fr_1fr]">
           <div>
-            <p className="inline-flex animate-fade-in items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-brand-300 ring-1 ring-white/15">
-              <MapPin size={13} aria-hidden="true" />
-              {profile.location}
-            </p>
-
-            <h1 className="mt-5 animate-fade-up text-4xl font-extrabold leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              {profile.name}
-            </h1>
-
-            <p className="mt-4 animate-fade-up text-xl font-semibold text-brand-300 sm:text-2xl">
+            <p className="eyebrow-rule animate-fade-in text-brand-600">
               {profile.title}
             </p>
 
-            <p className="mt-3 animate-fade-up text-sm font-medium leading-relaxed text-ink-300 sm:text-base">
-              {profile.subtitle}
-            </p>
+            <h1 className="mt-5 animate-fade-up text-4xl font-semibold leading-[1.04] text-ink-950 sm:text-5xl lg:text-[3.75rem]">
+              {profile.name}
+            </h1>
 
-            <p className="mt-6 max-w-xl animate-fade-up text-base leading-relaxed text-ink-300">
+            <ul className="mt-5 flex animate-fade-up flex-wrap gap-1.5" aria-label="Focus areas">
+              {focusAreas.map((area) => (
+                <li
+                  key={area}
+                  className="rounded-sm border border-grid-strong bg-sheet-header px-2 py-1 font-mono text-[11px] text-ink-700"
+                >
+                  {area}
+                </li>
+              ))}
+            </ul>
+
+            <p className="mt-6 max-w-xl animate-fade-up text-base leading-relaxed text-ink-600">
               {profile.summary}
             </p>
+
+            {/* Key facts, laid out like one row of a sheet. All from the resume. */}
+            <dl className="mt-8 grid animate-fade-up grid-cols-2 overflow-hidden rounded-md border border-grid-strong bg-white sm:grid-cols-4">
+              {heroFacts.map(([label, value], i) => (
+                <div
+                  key={label}
+                  className={[
+                    "px-4 py-3",
+                    i % 2 === 1 ? "border-l border-grid" : "",
+                    i >= 2 ? "border-t border-grid sm:border-t-0" : "",
+                    i === 2 ? "sm:border-l" : "",
+                  ].join(" ")}
+                >
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-500">
+                    {label}
+                  </dt>
+                  <dd className="figure mt-1 truncate text-lg font-medium text-ink-950">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
 
             <div className="mt-8 flex animate-fade-up flex-col gap-3 sm:flex-row">
               <a
                 href={profile.resumePath}
                 download={profile.resumeFileName}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-500"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
               >
-                <Download size={17} aria-hidden="true" />
+                <Download size={16} aria-hidden="true" />
                 Download Resume
               </a>
               <Link
                 to="/projects"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-6 py-3.5 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/15"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-grid-strong bg-white px-5 py-3 text-sm font-semibold text-ink-900 transition-colors hover:border-brand-600 hover:text-brand-700"
               >
                 Explore My Projects
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-[13px]">
               <a
                 href={`mailto:${profile.email}`}
-                className="inline-flex items-center gap-2 text-ink-300 transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 text-ink-600 transition-colors hover:text-brand-700"
               >
-                <Mail size={15} aria-hidden="true" />
+                <Mail size={14} aria-hidden="true" />
                 {profile.email}
               </a>
               <a
                 href={profile.linkedin}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex items-center gap-2 text-ink-300 transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 text-ink-600 transition-colors hover:text-brand-700"
               >
-                <Linkedin size={15} aria-hidden="true" />
+                <Linkedin size={14} aria-hidden="true" />
                 LinkedIn
               </a>
               <a
                 href={profile.github}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex items-center gap-2 text-ink-300 transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 text-ink-600 transition-colors hover:text-brand-700"
               >
-                <Github size={15} aria-hidden="true" />
+                <Github size={14} aria-hidden="true" />
                 GitHub
               </a>
             </div>
           </div>
 
-          {/* Dashboard preview */}
-          <div className="animate-fade-up rounded-2xl bg-white/[0.07] p-2 ring-1 ring-white/15 backdrop-blur">
-            <div className="rounded-xl bg-white p-5 shadow-float">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-ink-500">
-                    Channel sales trend
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-navy-900">
-                    Weekly units by marketplace
-                  </p>
+          {/* Workbook window: title bar, formula bar, chart, sheet tabs */}
+          <figure className="animate-fade-up">
+            <div className="overflow-hidden rounded-lg border border-grid-strong bg-white shadow-2">
+              <div className="flex items-center justify-between gap-3 border-b border-grid bg-sheet-header px-4 py-2.5">
+                <div className="flex items-center gap-2 font-mono text-xs text-ink-700">
+                  <FileSpreadsheet size={14} className="text-brand-600" aria-hidden="true" />
+                  channel_sales_trend.xlsx
                 </div>
                 <SampleBadge />
               </div>
 
-              <div className="mt-4 h-56" aria-hidden="true">
-                <Suspense
-                  fallback={
-                    <div className="h-full w-full animate-pulse rounded-lg bg-ink-50" />
-                  }
-                >
-                  <HeroChart />
-                </Suspense>
+              <div
+                className="flex items-center border-b border-grid font-mono text-[11px] text-ink-500"
+                aria-hidden="true"
+              >
+                <span className="border-r border-grid px-3 py-1.5 italic text-ink-400">fx</span>
+                <span className="truncate px-3 py-1.5">
+                  =SUMIFS(Units, Channel, &quot;Amazon&quot;, Week, &quot;W1:W12&quot;)
+                </span>
               </div>
 
-              <div className="mt-4 grid grid-cols-3 gap-3 border-t border-ink-100 pt-4">
-                {[
-                  ["Channels", "4"],
-                  ["Dashboards", "5"],
-                  ["Case studies", String(projects.length)],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-500">
-                      {label}
-                    </p>
-                    <p className="mt-0.5 text-lg font-extrabold text-navy-900 tabular-nums">
-                      {value}
-                    </p>
-                  </div>
+              <div className="px-5 pt-4">
+                <figcaption className="text-sm font-semibold text-ink-900">
+                  Weekly units by marketplace
+                </figcaption>
+                <div className="mt-3 h-52" aria-hidden="true">
+                  <Suspense
+                    fallback={<div className="h-full w-full animate-pulse rounded-md bg-ink-50" />}
+                  >
+                    <HeroChart />
+                  </Suspense>
+                </div>
+              </div>
+
+              <div className="mt-3 flex border-t border-grid font-mono text-[11px]" aria-hidden="true">
+                {["Sales", "Inventory", "SKU", "Pricing"].map((tab, i) => (
+                  <span
+                    key={tab}
+                    className={
+                      i === 0
+                        ? "-mt-px border-r border-t-2 border-r-grid border-t-brand-600 bg-white px-4 py-2 font-medium text-brand-700"
+                        : "border-r border-grid bg-sheet-header px-4 py-2 text-ink-500"
+                    }
+                  >
+                    {tab}
+                  </span>
                 ))}
+                <span className="flex-1 bg-sheet-header" />
               </div>
             </div>
-            <p className="px-3 py-2.5 text-[11px] leading-relaxed text-ink-300">
+            <p className="mt-3 font-mono text-[11px] leading-relaxed text-ink-500">
               {SAMPLE_NOTICE}
             </p>
-          </div>
+          </figure>
         </div>
       </section>
 
@@ -207,9 +244,9 @@ export default function Home() {
             facets of a single catalog, and the page already has two card grids. */}
         <Reveal
           delay={80}
-          className="mt-10 overflow-hidden rounded-2xl shadow-card ring-1 ring-ink-100"
+          className="mt-10 overflow-hidden rounded-lg border border-grid-strong"
         >
-          <dl className="grid gap-px bg-ink-100 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="grid gap-px bg-grid-strong sm:grid-cols-2 lg:grid-cols-4">
             {marketplaces.map((m) => (
               <div
                 key={m.name}
@@ -241,7 +278,7 @@ export default function Home() {
             {capabilities.map(({ icon: Icon, title, body }, i) => (
               <Reveal key={title} delay={(i % 3) * 70} className="h-full">
               <Card hover className="h-full">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600">
+                <span className="grid h-9 w-9 place-items-center rounded-md border border-brand-100 bg-brand-50 text-brand-600">
                   <Icon size={19} aria-hidden="true" />
                 </span>
                 <p className="mt-4 text-base font-bold tracking-tight text-navy-900">
@@ -280,7 +317,7 @@ export default function Home() {
             <Reveal key={p.id} delay={i * 70} className="h-full">
             <Card hover className="flex h-full flex-col">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold tracking-widest text-ink-300">
+                <span className="figure text-xs text-ink-400">
                   {p.number}
                 </span>
                 <Pill tone="blue">{p.category}</Pill>
@@ -312,10 +349,6 @@ export default function Home() {
       <Section className="pt-0">
         <Reveal className="relative overflow-hidden rounded-3xl bg-navy-900 px-6 py-12 text-white sm:px-12 sm:py-14">
           <div className="grid-backdrop absolute inset-0" aria-hidden="true" />
-          <div
-            className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand-600/25 blur-3xl"
-            aria-hidden="true"
-          />
           <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">

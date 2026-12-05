@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { Menu, X, Download, BarChart3 } from "lucide-react";
+import { Menu, X, Download } from "lucide-react";
 import { profile } from "../data/profile.js";
 
 const links = [
@@ -100,7 +100,7 @@ export default function Navbar() {
       onKeyDown={trapFocus}
       className={[
         "sticky top-0 z-40 w-full border-b bg-white/85 backdrop-blur-md backdrop-saturate-150 transition-colors",
-        scrolled ? "border-ink-100" : "border-transparent",
+        scrolled ? "border-grid-strong" : "border-grid",
       ].join(" ")}
     >
       <nav
@@ -111,14 +111,17 @@ export default function Navbar() {
           to="/"
           className="flex shrink-0 items-center gap-2.5 rounded-lg transition-opacity hover:opacity-80"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-navy-900 text-white shadow-card">
-            <BarChart3 size={17} aria-hidden="true" />
+          <span
+            className="grid h-9 w-9 place-items-center rounded-md bg-ink-950 font-mono text-[13px] font-medium tracking-tight text-white"
+            aria-hidden="true"
+          >
+            PK
           </span>
           <span className="leading-tight">
-            <span className="block text-sm font-bold tracking-tight text-navy-900">
+            <span className="block text-sm font-semibold tracking-tight text-ink-950">
               Praveen Kumar P.
             </span>
-            <span className="block text-[11px] font-medium tracking-tight text-ink-500">
+            <span className="block font-mono text-[10.5px] text-ink-500">
               E-commerce MIS Analyst
             </span>
           </span>
@@ -136,7 +139,7 @@ export default function Navbar() {
           <a
             href={profile.resumePath}
             download={profile.resumeFileName}
-            className="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
+            className="inline-flex items-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
           >
             <Download size={15} aria-hidden="true" />
             Resume
@@ -176,7 +179,7 @@ export default function Navbar() {
             <a
               href={profile.resumePath}
               download={profile.resumeFileName}
-              className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 py-3 text-sm font-semibold text-white"
+              className="mt-3 inline-flex items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-3 text-sm font-semibold text-white"
             >
               <Download size={16} aria-hidden="true" />
               Download Resume

@@ -52,7 +52,7 @@ export default function Projects() {
                 onClick={() => setActive(cat)}
                 aria-pressed={isActive}
                 className={[
-                  "rounded-full px-4 py-2 text-sm font-semibold transition-colors",
+                  "rounded-md px-4 py-2 text-sm font-semibold transition-colors",
                   isActive
                     ? "bg-navy-900 text-white"
                     : "border border-ink-100 bg-white text-ink-700 hover:border-brand-300 hover:text-navy-900",
@@ -88,16 +88,12 @@ export default function Projects() {
                     {/* Left: identity */}
                     <div className="relative overflow-hidden bg-navy-900 p-7 text-white sm:p-9">
                       <div className="grid-backdrop absolute inset-0" aria-hidden="true" />
-                      <div
-                        className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-600/25 blur-3xl"
-                        aria-hidden="true"
-                      />
                       <div className="relative">
                         <div className="flex items-center justify-between gap-3">
                           <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15">
                             <Icon size={20} aria-hidden="true" />
                           </span>
-                          <span className="text-2xl font-extrabold tracking-tight text-white/20">
+                          <span className="figure text-2xl font-medium text-white/25">
                             {p.number}
                           </span>
                         </div>
@@ -116,7 +112,7 @@ export default function Projects() {
                           {p.stack.map((s) => (
                             <span
                               key={s}
-                              className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white ring-1 ring-white/15"
+                              className="rounded-sm bg-white/10 px-2 py-1 font-mono text-[11px] text-white ring-1 ring-white/15"
                             >
                               {s}
                             </span>
@@ -139,7 +135,7 @@ export default function Projects() {
                     <div className="p-7 sm:p-9">
                       <Pill tone="blue">{p.category}</Pill>
 
-                      <h3 className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-ink-500">
+                      <h3 className="mt-5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-ink-500">
                         What it shows
                       </h3>
                       <ul className="mt-3 space-y-2.5">
@@ -158,13 +154,13 @@ export default function Projects() {
                         ))}
                       </ul>
 
-                      <h3 className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-ink-500">
+                      <h3 className="mt-7 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-ink-500">
                         Workflow
                       </h3>
                       <ol className="mt-3 space-y-3">
                         {p.workflow.map((w, i) => (
                           <li key={w} className="flex gap-3 text-sm leading-relaxed text-ink-700">
-                            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-ink-50 text-xs font-extrabold text-navy-900">
+                            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-sm border border-grid-strong bg-sheet-header font-mono text-[11px] font-medium text-ink-900">
                               {i + 1}
                             </span>
                             <span>{w}</span>

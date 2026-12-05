@@ -47,11 +47,8 @@ export function Reveal({
 export function PageHeader({ eyebrow, title, intro }) {
   return (
     <section className="page-header" aria-labelledby="page-title">
-      <div className="grid-backdrop absolute inset-0" aria-hidden="true" />
-      <div
-        className="absolute -right-24 -top-32 h-80 w-80 rounded-full bg-brand-600/20 blur-3xl"
-        aria-hidden="true"
-      />
+      <ColumnRuler />
+      <div className="grid-paper absolute inset-x-0 bottom-0 top-6" aria-hidden="true" />
       <div className="page-header-content">
         {eyebrow && (
           <p id="page-eyebrow" className="page-header-eyebrow eyebrow-rule animate-fade-in">
@@ -67,12 +64,20 @@ export function PageHeader({ eyebrow, title, intro }) {
           </p>
         )}
       </div>
-      {/* Hairline that fades out, instead of a hard border against the page. */}
-      <div
-        className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
-        aria-hidden="true"
-      />
     </section>
+  );
+}
+
+const RULER_COLUMNS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+// Spreadsheet column header strip (A, B, C…). Purely decorative.
+export function ColumnRuler({ className = "" }) {
+  return (
+    <div className={`col-ruler ${className}`} aria-hidden="true">
+      {RULER_COLUMNS.map((c) => (
+        <span key={c}>{c}</span>
+      ))}
+    </div>
   );
 }
 
@@ -89,13 +94,13 @@ export function SectionTitle({ eyebrow, title, intro, align = "left", id }) {
   const headingId = id || useId();
 
   return (
-    <div className={centered ? "mx-auto max-w-2xl text-center" : "max-w-2xl"} role="heading" aria-level={2} id={headingId}>
+    <div className={centered ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       {eyebrow && (
         <p className="section-title-eyebrow eyebrow-rule">
           {eyebrow}
         </p>
       )}
-      <h2 className="section-title-heading animate-fade-up">
+      <h2 id={headingId} className="section-title-heading animate-fade-up">
         {title}
       </h2>
       {intro && (
@@ -127,7 +132,7 @@ export function Card({ children, hover = false, className = "", as: Tag = "div",
 export function SampleDataNotice({ children, className = "" }) {
   return (
     <p
-      className={`flex items-start gap-2.5 rounded-xl bg-brand-50 px-4 py-3 text-xs leading-relaxed text-brand-700 ring-1 ring-brand-100 ${className}`}
+      className={`flex items-start gap-2.5 rounded-md border-l-2 border-brand-600 bg-brand-50 px-4 py-3 text-xs leading-relaxed text-brand-700 ${className}`}
       role="note"
     >
       <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -139,7 +144,7 @@ export function SampleDataNotice({ children, className = "" }) {
 export function SampleBadge({ className = "" }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-700 ring-1 ring-brand-100 ${className}`}
+      className={`inline-flex items-center rounded-sm bg-brand-50 px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-brand-700 ring-1 ring-brand-100 ${className}`}
       aria-label="Sample data indicator"
     >
       Sample data
@@ -380,7 +385,7 @@ export function TableWrap({ children, caption }) {
 }
 
 // Table cell class constants
-export const th = "border-b border-ink-100 px-3 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500 whitespace-nowrap";
+export const th = "border-b border-ink-100 px-3 py-2.5 text-left font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-500 whitespace-nowrap";
 export const thNum = `${th} numeric`;
 export const td = "border-b border-ink-50 px-3 py-2.5 text-ink-700 align-middle";
 export const tdNum = `${td} numeric`;

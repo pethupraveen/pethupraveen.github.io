@@ -4,10 +4,12 @@
   /* ==========================================================================
      FONT STACK — Inter Variable for body, calibrated fallbacks
      ========================================================================== */
-  --font-sans: "Inter var", "Inter", ui-sans-serif, system-ui, -apple-system,
+  /* Data-forward pairing: Plex Sans for reading, Plex Mono for anything that
+     behaves like data — labels, cell references, figures, axes, badges. */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace,
-    SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 
   /* ==========================================================================
      COLOR SYSTEM — Semantic tokens with light/dark mode via CSS variables
@@ -16,6 +18,8 @@
      Surface: Clean whites with subtle tints
      ========================================================================== */
   /* Brand palette — primary actions, links, focus */
+  --color-brand-900: #13307f;
+  --color-brand-800: #163aa3;
   --color-brand-700: #1a46c7;
   --color-brand-600: #2158e0;
   --color-brand-500: #3b7bf6;
@@ -60,6 +64,11 @@
   --color-surface-100: #f1f4f9;
   --color-surface-200: #e5e9f0;
 
+  /* Sheet palette — the spreadsheet canvas: gridlines and header cells */
+  --color-grid: #e6eaf0;
+  --color-grid-strong: #d3d9e2;
+  --color-sheet-header: #f3f5f8;
+
   /* Semantic status colors — accessible on light backgrounds */
   --color-success-600: #059669;
   --color-success-500: #10b981;
@@ -86,10 +95,14 @@
      Level 0: flat, Level 1: card, Level 2: raised, Level 3: modal/float
      ========================================================================== */
   --shadow-0: none;
-  --shadow-1: 0 1px 2px rgba(5, 11, 24, 0.04), 0 1px 1px rgba(5, 11, 24, 0.03);
-  --shadow-2: 0 4px 8px -2px rgba(5, 11, 24, 0.08), 0 2px 4px -2px rgba(5, 11, 24, 0.04);
+  /* Flat by default: cells are separated by hairlines, not drop shadows. */
+  --shadow-1: 0 1px 0 rgba(5, 11, 24, 0.03);
+  --shadow-2: 0 2px 0 rgba(5, 11, 24, 0.04), 0 6px 16px -10px rgba(5, 11, 24, 0.18);
   --shadow-3: 0 12px 28px -14px rgba(5, 11, 24, 0.22), 0 4px 12px -4px rgba(5, 11, 24, 0.08);
   --shadow-4: 0 24px 64px -24px rgba(5, 11, 24, 0.35), 0 8px 24px -8px rgba(5, 11, 24, 0.15);
+  /* Named aliases still used in markup (shadow-card, shadow-float) */
+  --shadow-card: var(--shadow-1);
+  --shadow-float: 0 28px 64px -28px rgba(5, 11, 24, 0.6), 0 8px 24px -12px rgba(5, 11, 24, 0.25);
 
   /* Focus ring — brand color, visible in both modes */
   --focus-ring: 0 0 0 3px var(--color-brand-100);
@@ -117,7 +130,7 @@
   --leading-loose: 1.75;
 
   /* Letter spacing */
-  --tracking-tight: -0.022em;
+  --tracking-tight: -0.028em;
   --tracking-normal: -0.006em;
   --tracking-wide: 0.01em;
   --tracking-wider: 0.02em;
@@ -145,12 +158,14 @@
      BORDER RADIUS — Consistent rounding
      ========================================================================== */
   --radius-none: 0;
-  --radius-sm: 0.25rem;   /* 4px */
-  --radius-md: 0.375rem;  /* 6px */
-  --radius-lg: 0.5rem;    /* 8px */
-  --radius-xl: 0.75rem;   /* 12px */
-  --radius-2xl: 1rem;     /* 16px */
-  --radius-3xl: 1.5rem;   /* 24px */
+  /* Tight radii: cells and panels, not bubbles. Tailwind's rounded-* utilities
+     read these, so the whole site tightens from here. */
+  --radius-sm: 0.125rem;  /* 2px */
+  --radius-md: 0.25rem;   /* 4px */
+  --radius-lg: 0.375rem;  /* 6px */
+  --radius-xl: 0.375rem;  /* 6px */
+  --radius-2xl: 0.5rem;   /* 8px */
+  --radius-3xl: 0.625rem; /* 10px */
   --radius-full: 9999px;
 
   /* ==========================================================================
@@ -198,7 +213,7 @@
     font-size: var(--text-base);
     line-height: var(--leading-normal);
     letter-spacing: var(--tracking-normal);
-    font-feature-settings: "cv05" 1, "cv11" 1, "liga" 1, "calt" 1;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -208,11 +223,14 @@
      TYPOGRAPHY UTILITIES
      ========================================================================== */
   h1, h2, h3, h4, h5, h6 {
-    font-weight: 700;
+    font-weight: 600;
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-tight);
     text-wrap: balance;
-    color: var(--color-ink-900);
+    /* Inherit color from context so headings stay ink-900 on light pages
+       (body is ink-900) but turn light inside dark sections (e.g. text-white
+       heroes) instead of being pinned dark-on-dark. */
+    color: inherit;
   }
 
   h1 { font-size: var(--text-4xl); }
@@ -231,19 +249,13 @@
      FOCUS VISIBLE — Accessible focus indicators
      ========================================================================== */
   :focus-visible {
-    outline: none;
-    ring: 3px solid var(--color-brand-500);
-    ring-offset: 3px;
-    ring-offset-color: var(--color-surface-0);
-    border-radius: var(--radius-md);
+    outline: 3px solid var(--color-brand-500);
+    outline-offset: 3px;
   }
 
   /* High contrast focus for dark backgrounds */
-  .bg-navy-900 :focus-visible,
-  .bg-navy-800 :focus-visible,
   [class*="bg-navy-"] :focus-visible {
-    ring-color: var(--color-brand-300);
-    ring-offset-color: var(--color-navy-900);
+    outline-color: var(--color-brand-300);
   }
 
   /* ==========================================================================
@@ -292,7 +304,7 @@
     border: none;
     cursor: pointer;
     transition: all var(--duration-normal) var(--ease-out);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-md);
   }
 
   .btn:disabled {
@@ -377,25 +389,20 @@
      CARDS — Consistent elevation and interaction
      ========================================================================== */
   .card {
+    padding: var(--space-6);
     background-color: var(--color-surface-0);
-    border: 1px solid var(--color-ink-100);
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-1);
-    transition: all var(--duration-normal) var(--ease-out);
+    border: 1px solid var(--color-grid-strong);
+    border-radius: var(--radius-lg);
+    transition:
+      border-color var(--duration-normal) var(--ease-out),
+      box-shadow var(--duration-normal) var(--ease-out);
   }
 
-  .card:hover {
-    box-shadow: var(--shadow-2);
-    border-color: var(--color-brand-100);
-  }
-
-  .card-interactive {
-    cursor: pointer;
-  }
-
-  .card-interactive:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-3);
+  /* Interactive cards behave like a selected cell: a brand outline, no lift. */
+  .card-interactive:hover,
+  .card-interactive:focus-within {
+    border-color: var(--color-brand-600);
+    box-shadow: inset 0 0 0 1px var(--color-brand-600);
   }
 
   .card-padded {
@@ -494,11 +501,12 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: var(--tracking-wider);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
     text-transform: uppercase;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-sm);
     padding: var(--space-1) var(--space-2);
     white-space: nowrap;
   }
@@ -514,26 +522,39 @@
      STAT — Key metric display
      ========================================================================== */
   .stat {
+    position: relative;
     background-color: var(--color-surface-0);
-    border: 1px solid var(--color-ink-100);
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-1);
+    border: 1px solid var(--color-grid-strong);
+    border-radius: var(--radius-lg);
     padding: var(--space-5);
   }
 
+  /* A short brand tick on the top edge — reads as a KPI cell header. */
+  .stat::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: var(--space-5);
+    width: 1.5rem;
+    height: 2px;
+    background-color: var(--color-brand-600);
+  }
+
   .stat-label {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: var(--tracking-widest);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--color-ink-500);
   }
 
   .stat-value {
-    font-size: clamp(1.5rem, 1.3rem + 1vw, 1.75rem);
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: clamp(1.5rem, 1.3rem + 1vw, 1.875rem);
+    font-weight: 500;
     line-height: 1;
-    letter-spacing: var(--tracking-tight);
+    letter-spacing: -0.03em;
     color: var(--color-ink-900);
     font-variant-numeric: tabular-nums;
     margin-top: var(--space-2);
@@ -564,9 +585,11 @@
 
   .table th {
     text-align: left;
-    font-size: 0.625rem; /* 10px */
-    font-weight: 700;
-    letter-spacing: var(--tracking-widest);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    background-color: var(--color-sheet-header);
     text-transform: uppercase;
     color: var(--color-ink-500);
     padding: var(--space-2) var(--space-3);
@@ -607,7 +630,7 @@
     padding: 0;
     margin: -1px;
     overflow: hidden;
-    clip: rect(0, 0, 0 0);
+    clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
   }
@@ -630,20 +653,58 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: var(--tracking-widest);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
+  /* A single filled cell — the data point that marks every section label. */
   .eyebrow-rule::before {
     content: "";
     display: inline-block;
-    width: 1.25rem;
-    height: 2px;
-    border-radius: 2px;
+    width: 0.5rem;
+    height: 0.5rem;
     background-color: currentColor;
-    opacity: 0.55;
+  }
+
+  /* GRID PAPER — light spreadsheet canvas for headers and hero */
+  .grid-paper {
+    background-image:
+      linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+    background-size: 96px 32px;
+    background-position: -1px -1px;
+    /* Strong under the ruler, fading out before it reaches body copy. */
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.35) 40%, transparent 85%);
+  }
+
+  /* COLUMN RULER — A, B, C… header strip across the top of a sheet */
+  .col-ruler {
+    display: flex;
+    height: 1.5rem;
+    overflow: hidden;
+    background-color: var(--color-sheet-header);
+    border-bottom: 1px solid var(--color-grid-strong);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-ink-400);
+    user-select: none;
+  }
+
+  .col-ruler span {
+    flex: 0 0 96px;
+    display: grid;
+    place-items: center;
+    border-right: 1px solid var(--color-grid);
+  }
+
+  /* Mono numerals wherever figures appear */
+  .figure {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
   }
 
   /* ==========================================================================
@@ -696,10 +757,8 @@
 
   .skip-link:focus {
     transform: translateY(0);
-    outline: none;
-    ring: 3px solid var(--color-brand-300);
-    ring-offset: 3px;
-    ring-offset-color: var(--color-navy-900);
+    outline: 3px solid var(--color-brand-300);
+    outline-offset: 3px;
   }
 
   /* ==========================================================================
@@ -707,7 +766,7 @@
      ========================================================================== */
   .section {
     margin: 0 auto;
-    max-width: 80rem; /* 1280px */
+    max-width: 72rem; /* 1152px — matches max-w-6xl */
     padding: var(--space-16) var(--space-4);
   }
 
@@ -731,14 +790,15 @@
   .page-header {
     position: relative;
     overflow: hidden;
-    background-color: var(--color-navy-900);
-    color: white;
+    background-color: var(--color-surface-0);
+    color: var(--color-ink-900);
+    border-bottom: 1px solid var(--color-grid-strong);
   }
 
   .page-header-content {
     position: relative;
     margin: 0 auto;
-    max-width: 80rem;
+    max-width: 72rem;
     padding: var(--space-16) var(--space-4);
   }
 
@@ -752,7 +812,7 @@
   }
 
   .page-header-eyebrow {
-    color: var(--color-brand-300);
+    color: var(--color-brand-600);
   }
 
   .page-header-title {
@@ -775,7 +835,7 @@
   .page-header-intro {
     font-size: var(--text-lg);
     line-height: var(--leading-relaxed);
-    color: var(--color-ink-300);
+    color: var(--color-ink-600);
     max-width: 42rem;
     margin-top: var(--space-5);
   }
@@ -798,7 +858,7 @@
 
   @media (min-width: 640px) {
     .section-title-heading {
-      font-size: 1.75rem;
+      font-size: 2rem;
     }
   }
 
@@ -874,9 +934,8 @@
   }
 
   .toggle-option:focus-visible {
-    outline: none;
-    ring: 3px solid var(--color-brand-500);
-    ring-offset: 2px;
+    outline: 3px solid var(--color-brand-500);
+    outline-offset: 2px;
   }
 
   /* ==========================================================================
@@ -1053,9 +1112,8 @@
   }
 
   .tab:focus-visible {
-    outline: none;
-    ring: 3px solid var(--color-brand-500);
-    ring-offset: 2px;
+    outline: 3px solid var(--color-brand-500);
+    outline-offset: 2px;
   }
 
   .tab-panel {
@@ -1262,6 +1320,16 @@
   .delay-6 { animation-delay: 360ms; }
   .delay-7 { animation-delay: 420ms; }
   .delay-8 { animation-delay: 480ms; }
+
+  /* ==========================================================================
+     CHARTS — axis ticks and legends read as data, so they set in mono
+     ========================================================================== */
+  .recharts-cartesian-axis-tick text,
+  .recharts-legend-item-text,
+  .recharts-tooltip-wrapper {
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
 
   /* ==========================================================================
      PRINT STYLES

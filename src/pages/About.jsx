@@ -122,7 +122,7 @@ export default function About() {
           {competencies.map((c) => (
             <span
               key={c}
-              className="rounded-full border border-ink-100 bg-white px-4 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-brand-300 hover:text-navy-900"
+              className="rounded-md border border-grid-strong bg-white px-4 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-brand-300 hover:text-navy-900"
             >
               {c}
             </span>

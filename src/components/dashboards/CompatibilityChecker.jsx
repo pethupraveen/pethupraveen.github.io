@@ -80,7 +80,7 @@ export default function CompatibilityChecker() {
             </dl>
 
             <div className="mt-5">
-              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink-500">
+              <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-500">
                 <Layers size={13} aria-hidden="true" />
                 Back cover
               </p>
@@ -101,7 +101,7 @@ export default function CompatibilityChecker() {
             </div>
 
             <div className="mt-5">
-              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink-500">
+              <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-500">
                 <Shield size={13} aria-hidden="true" />
                 Tempered glass
               </p>
