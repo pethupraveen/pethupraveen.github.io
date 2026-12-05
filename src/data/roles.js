@@ -76,16 +76,16 @@ export const roles = {
     slug: "ecommerce-specialist",
     title: "E-commerce Specialist",
     focusAreas: [
-      "Marketplace Listings & Catalog",
-      "Marketplace Ads (PLA)",
-      "Pricing Management",
-      "Shopify Operations",
+      "Amazon · Flipkart · Myntra · Shopify",
+      "Catalog & Listings",
+      "PLA & Flipkart Ads",
+      "Competitor Pricing",
     ],
-    // DRAFT — reworded from resume facts only. Review before sharing this link.
+    // Reviewed 2026-12-05. Every claim maps to a resume line (Jamsticks India).
     summary:
-      "E-commerce professional managing product listings, catalog updates, pricing and campaigns across Amazon, Flipkart, Myntra and Shopify. Experienced in Product Listing Ads on Myntra and Amazon, Flipkart Ads campaigns, competitor price monitoring, Shopify theme and gift-box bundle setup, and new product launch coordination, backed by SKU-level sales and inventory reporting in Advanced Excel.",
+      "E-commerce specialist running day-to-day marketplace operations across Amazon, Flipkart, Myntra and Shopify: product listings and catalog updates, Product Listing Ads and Flipkart Ads campaigns, competitor pricing, and Shopify theme and bundle setup. Backed by SKU-level sales and inventory analysis in Advanced Excel.",
     cta: {
-      heading: "Looking for an e-commerce specialist who runs marketplaces day to day?",
+      heading: "Need someone to keep your marketplace listings live, priced and visible?",
       body: "Open to e-commerce specialist, marketplace management and online store operations roles. The full resume is one click away.",
     },
     seoDescription:
