@@ -10,7 +10,7 @@ import {
   Sparkles,
   Check,
 } from "lucide-react";
-import { skillGroups } from "../data/profile.js";
+import { useRole } from "../role.jsx";
 import {
   PageHeader,
   Section,
@@ -32,6 +32,7 @@ const ICONS = {
 };
 
 export default function Skills() {
+  const { skillGroups } = useRole();
   return (
     <>
       <PageHeader

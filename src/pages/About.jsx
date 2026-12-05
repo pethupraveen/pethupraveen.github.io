@@ -5,6 +5,7 @@ import {
   education,
   competencies,
 } from "../data/profile.js";
+import { useRole } from "../role.jsx";
 import {
   PageHeader,
   Section,
@@ -15,12 +16,13 @@ import {
 } from "../components/ui.jsx";
 
 export default function About() {
+  const role = useRole();
   return (
     <>
       <PageHeader
         eyebrow="About"
         title="A career spent turning operational data into reports people act on"
-        intro={profile.summary}
+        intro={role.summary}
       />
 
       {/* Career journey */}
@@ -153,8 +155,8 @@ export default function About() {
 
           <div className="mt-10">
             <a
-              href={profile.resumePath}
-              download={profile.resumeFileName}
+              href={role.resume.path}
+              download={role.resume.fileName}
               className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
             >
               <Download size={17} aria-hidden="true" />

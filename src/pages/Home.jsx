@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Linkedin, Github } from "../components/BrandIcons.jsx";
 import { profile, marketplaces, experience } from "../data/profile.js";
-import { projects } from "../data/projects.js";
+import { useRole, useRolePath } from "../role.jsx";
 import { SAMPLE_NOTICE } from "../data/sampleData.js";
 import {
   Section,
@@ -26,8 +26,6 @@ import {
 } from "../components/ui.jsx";
 
 const HeroChart = lazy(() => import("../components/HeroChart.jsx"));
-
-const focusAreas = profile.subtitle.split("|").map((s) => s.trim());
 
 // Every value here comes from the resume data — nothing invented.
 const reportingSince = experience.at(-1).period.slice(0, 4);
@@ -73,6 +71,8 @@ const capabilities = [
 ];
 
 export default function Home() {
+  const role = useRole();
+  const rp = useRolePath();
   return (
     <>
       {/* Hero — a light "sheet": column ruler, grid paper, facts as a data row */}
@@ -83,7 +83,7 @@ export default function Home() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.08fr_1fr]">
           <div>
             <p className="eyebrow-rule animate-fade-in text-brand-600">
-              {profile.title}
+              {role.title}
             </p>
 
             <h1 className="mt-5 animate-fade-up text-4xl font-semibold leading-[1.04] text-ink-950 sm:text-5xl lg:text-[3.75rem]">
@@ -91,7 +91,7 @@ export default function Home() {
             </h1>
 
             <ul className="mt-5 flex animate-fade-up flex-wrap gap-1.5" aria-label="Focus areas">
-              {focusAreas.map((area) => (
+              {role.focusAreas.map((area) => (
                 <li
                   key={area}
                   className="rounded-sm border border-grid-strong bg-sheet-header px-2 py-1 font-mono text-[11px] text-ink-700"
@@ -102,7 +102,7 @@ export default function Home() {
             </ul>
 
             <p className="mt-6 max-w-xl animate-fade-up text-base leading-relaxed text-ink-600">
-              {profile.summary}
+              {role.summary}
             </p>
 
             {/* Key facts, laid out like one row of a sheet. All from the resume. */}
@@ -129,15 +129,15 @@ export default function Home() {
 
             <div className="mt-8 flex animate-fade-up flex-col gap-3 sm:flex-row">
               <a
-                href={profile.resumePath}
-                download={profile.resumeFileName}
+                href={role.resume.path}
+                download={role.resume.fileName}
                 className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
               >
                 <Download size={16} aria-hidden="true" />
                 Download Resume
               </a>
               <Link
-                to="/projects"
+                to={rp("/projects")}
                 className="inline-flex items-center justify-center gap-2 rounded-md border border-grid-strong bg-white px-5 py-3 text-sm font-semibold text-ink-900 transition-colors hover:border-brand-600 hover:text-brand-700"
               >
                 Explore My Projects
@@ -300,7 +300,7 @@ export default function Home() {
             title="Dashboards and tools built for daily operations"
           />
           <Link
-            to="/projects"
+            to={rp("/projects")}
             className="group inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
           >
             View all case studies
@@ -313,12 +313,12 @@ export default function Home() {
         </Reveal>
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {projects.slice(0, 3).map((p, i) => (
+          {role.projects.slice(0, 3).map((p, i) => (
             <Reveal key={p.id} delay={i * 70} className="h-full">
             <Card hover className="flex h-full flex-col">
               <div className="flex items-center justify-between">
                 <span className="figure text-xs text-ink-400">
-                  {p.number}
+                  {String(i + 1).padStart(2, "0")}
                 </span>
                 <Pill tone="blue">{p.category}</Pill>
               </div>
@@ -329,7 +329,7 @@ export default function Home() {
                 {p.tagline}
               </p>
               <Link
-                to={`/projects#${p.id}`}
+                to={rp(`/projects#${p.id}`)}
                 className="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
               >
                 Read the case study
@@ -352,24 +352,23 @@ export default function Home() {
           <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
-                Looking for an MIS analyst who knows marketplace operations?
+                {role.cta.heading}
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-300 sm:text-base">
-                Open to e-commerce MIS, marketplace operations and inventory
-                analytics roles. The full resume is one click away.
+                {role.cta.body}
               </p>
             </div>
             <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
               <a
-                href={profile.resumePath}
-                download={profile.resumeFileName}
+                href={role.resume.path}
+                download={role.resume.fileName}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-500"
               >
                 <Download size={17} aria-hidden="true" />
                 Download Resume
               </a>
               <Link
-                to="/contact"
+                to={rp("/contact")}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-6 py-3.5 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/15"
               >
                 Get in touch

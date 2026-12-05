@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { Menu, X, Download } from "lucide-react";
-import { profile } from "../data/profile.js";
+import { useRole, useRolePath } from "../role.jsx";
 
 const links = [
   { to: "/", label: "Home" },
@@ -16,6 +16,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
+  const role = useRole();
+  const p = useRolePath();
   const headerRef = useRef(null);
   const panelRef = useRef(null);
   const toggleRef = useRef(null);
@@ -108,7 +110,7 @@ export default function Navbar() {
         className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"
       >
         <Link
-          to="/"
+          to={p("/")}
           className="flex shrink-0 items-center gap-2.5 rounded-lg transition-opacity hover:opacity-80"
         >
           <span
@@ -122,14 +124,14 @@ export default function Navbar() {
               Praveen Kumar P.
             </span>
             <span className="block font-mono text-[10.5px] text-ink-500">
-              E-commerce MIS Analyst
+              {role.title}
             </span>
           </span>
         </Link>
 
         <div className="hidden items-center gap-0.5 lg:flex">
           {links.map((l) => (
-            <NavLink key={l.to} to={l.to} end={l.to === "/"} className={linkClass}>
+            <NavLink key={l.to} to={p(l.to)} end={l.to === "/"} className={linkClass}>
               {l.label}
             </NavLink>
           ))}
@@ -137,8 +139,8 @@ export default function Navbar() {
 
         <div className="hidden lg:block">
           <a
-            href={profile.resumePath}
-            download={profile.resumeFileName}
+            href={role.resume.path}
+            download={role.resume.fileName}
             className="inline-flex items-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
           >
             <Download size={15} aria-hidden="true" />
@@ -169,7 +171,7 @@ export default function Navbar() {
             {links.map((l) => (
               <NavLink
                 key={l.to}
-                to={l.to}
+                to={p(l.to)}
                 end={l.to === "/"}
                 className={mobileLinkClass}
               >
@@ -177,8 +179,8 @@ export default function Navbar() {
               </NavLink>
             ))}
             <a
-              href={profile.resumePath}
-              download={profile.resumeFileName}
+              href={role.resume.path}
+              download={role.resume.fileName}
               className="mt-3 inline-flex items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-3 text-sm font-semibold text-white"
             >
               <Download size={16} aria-hidden="true" />

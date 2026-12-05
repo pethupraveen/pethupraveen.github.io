@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { Routes, Route, useLocation, Navigate, Outlet } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Home from "./pages/Home.jsx";
@@ -8,7 +8,9 @@ import Skills from "./pages/Skills.jsx";
 import Projects from "./pages/Projects.jsx";
 import Reporting from "./pages/Reporting.jsx";
 import Contact from "./pages/Contact.jsx";
-import { titleByPath, DEFAULT_TITLE } from "./data/seo.js";
+import { titleFor } from "./data/seo.js";
+import { DEFAULT_ROLE } from "./data/roles.js";
+import { RoleProvider, roleIds, slugBase } from "./role.jsx";
 
 // Pages are imported eagerly so every route can be pre-rendered to real HTML
 // at build time and hydrated without a content flash. The heavy chart library
@@ -18,7 +20,7 @@ function RouteEffects() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    document.title = titleByPath[pathname] ?? DEFAULT_TITLE;
+    document.title = titleFor(pathname);
   }, [pathname]);
 
   useEffect(() => {
@@ -44,29 +46,52 @@ function RouteEffects() {
   return null;
 }
 
+// One copy of the site per role. The layout provides the role to every page,
+// the navbar and the footer, so links stay inside the role's own URL prefix.
+function RoleLayout({ roleId, base }) {
+  return (
+    <RoleProvider roleId={roleId} base={base}>
+      <Navbar />
+      <main id="main" className="flex-1">
+        <Outlet />
+      </main>
+      <Footer />
+    </RoleProvider>
+  );
+}
+
+function roleRoutes(roleId, base) {
+  return (
+    <Route
+      key={base || "root"}
+      path={base || "/"}
+      element={<RoleLayout roleId={roleId} base={base} />}
+    >
+      <Route index element={<Home />} />
+      <Route path="about" element={<About />} />
+      <Route path="skills" element={<Skills />} />
+      <Route path="projects" element={<Projects />} />
+      <Route path="reporting" element={<Reporting />} />
+      <Route path="contact" element={<Contact />} />
+      <Route path="*" element={<Navigate to={base ? `${base}/` : "/"} replace />} />
+    </Route>
+  );
+}
+
 export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <RouteEffects />
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-navy-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ink-950 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to content
       </a>
-      <Navbar />
-      <main id="main" className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/skills" element={<Skills />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/reporting" element={<Reporting />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-      <Footer />
+      <Routes>
+        {roleRoutes(DEFAULT_ROLE, "")}
+        {roleIds.map((id) => roleRoutes(id, slugBase(id)))}
+      </Routes>
     </div>
   );
 }

@@ -3,11 +3,10 @@
 // employer results have been invented or added. Anything numeric that appears
 // elsewhere on the site is clearly labelled sample data.
 
+// Facts shared by every role. Job title, summary, focus areas and resume PDF
+// are per-role and live in roles.js.
 export const profile = {
   name: "Praveen Kumar Pethumanickam",
-  title: "E-commerce MIS Analyst",
-  subtitle:
-    "Marketplace Operations | Inventory Management | Advanced Excel | Shopify Operations",
   location: "Bengaluru, Karnataka",
   email: "pethupraveen72@gmail.com",
   phone: "9944406172",
@@ -15,10 +14,6 @@ export const profile = {
   linkedinLabel: "praveenkumar-pethumanickam-240143137",
   github: "https://github.com/pethupraveen",
   githubLabel: "github.com/pethupraveen",
-  resumePath: "/resume/Praveen-Kumar-Pethumanickam-Resume.pdf",
-  resumeFileName: "Praveen-Kumar-Pethumanickam-Resume.pdf",
-  summary:
-    "E-commerce and MIS professional experienced in marketplace operations, product listing, sales reporting, inventory and procurement tracking, pricing coordination, Shopify store updates, and AI-assisted web tool development. Skilled in Advanced Excel, SKU-level sales analysis, product launch tracking, and operational reporting across Amazon, Flipkart, Myntra, and Shopify.",
 };
 
 export const marketplaces = [

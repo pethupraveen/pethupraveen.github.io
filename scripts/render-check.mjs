@@ -60,6 +60,33 @@ for (const d of dashboards) {
   }
 }
 
+// Role profiles: validate roles.js, then render every role × page through the
+// full app and confirm each page actually shows that role's title.
+const { validateRoles } = await vite.ssrLoadModule("/src/role.jsx");
+const { errors, warnings } = validateRoles();
+for (const w of warnings) console.log(`WARN ${w}`);
+for (const e of errors) {
+  failures++;
+  console.log(`FAIL roles.js: ${e}`);
+}
+
+const { default: App } = await vite.ssrLoadModule("/src/App.jsx");
+const { routes } = await vite.ssrLoadModule("/src/data/seo.js");
+const { roles } = await vite.ssrLoadModule("/src/data/roles.js");
+for (const route of routes) {
+  try {
+    const html = renderToString(
+      h(MemoryRouter, { initialEntries: [route.path] }, h(App))
+    );
+    const title = roles[route.roleId].title;
+    if (!html.includes(title)) throw new Error(`role title "${title}" not rendered`);
+    console.log(`PASS ${route.path.padEnd(34)} ${route.roleId}`);
+  } catch (err) {
+    failures++;
+    console.log(`FAIL ${route.path}: ${err.message}`);
+  }
+}
+
 await vite.close();
 console.log(failures ? `\n${failures} FAILURES` : "\nAll components rendered.");
 process.exit(failures ? 1 : 0);

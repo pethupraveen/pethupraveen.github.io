@@ -2,16 +2,19 @@ import { Link } from "react-router-dom";
 import { Mail, MapPin } from "lucide-react";
 import { Linkedin, Github } from "./BrandIcons.jsx";
 import { profile } from "../data/profile.js";
+import { useRole, useRolePath } from "../role.jsx";
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const role = useRole();
+  const p = useRolePath();
 
   return (
     <footer className="mt-24 bg-ink-950 text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
         <div>
           <p className="text-lg font-semibold tracking-tight">{profile.name}</p>
-          <p className="mt-1 font-mono text-xs text-brand-300">{profile.title}</p>
+          <p className="mt-1 font-mono text-xs text-brand-300">{role.title}</p>
           <p className="mt-4 flex items-center gap-2 text-sm text-ink-300">
             <MapPin size={15} aria-hidden="true" />
             {profile.location}
@@ -32,7 +35,7 @@ export default function Footer() {
               ["/contact", "Contact"],
             ].map(([to, label]) => (
               <li key={to}>
-                <Link to={to} className="text-ink-300 transition-colors hover:text-white">
+                <Link to={p(to)} className="text-ink-300 transition-colors hover:text-white">
                   {label}
                 </Link>
               </li>

@@ -9,20 +9,27 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
-import { projects, projectCategories } from "../data/projects.js";
+import { projectCategories } from "../data/projects.js";
+import { useRole, useRolePath } from "../role.jsx";
 import { PageHeader, Section, Card, Pill, Reveal } from "../components/ui.jsx";
 
 const ICONS = { BarChart3, Boxes, Smartphone, SearchCheck, Store };
 
 export default function Projects() {
   const [active, setActive] = useState("All");
+  const role = useRole();
+  const rp = useRolePath();
+  const projects = role.projects;
+  // Numbers follow the role's order, so the lead case study is always 01.
+  const numberOf = (id) =>
+    String(projects.findIndex((p) => p.id === id) + 1).padStart(2, "0");
 
   const visible = useMemo(
     () =>
       active === "All"
         ? projects
         : projects.filter((p) => p.category === active),
-    [active]
+    [active, projects]
   );
 
   return (
@@ -94,7 +101,7 @@ export default function Projects() {
                             <Icon size={20} aria-hidden="true" />
                           </span>
                           <span className="figure text-2xl font-medium text-white/25">
-                            {p.number}
+                            {numberOf(p.id)}
                           </span>
                         </div>
 
@@ -121,7 +128,7 @@ export default function Projects() {
 
                         {p.demo && (
                           <Link
-                            to={`/reporting#${p.demo}`}
+                            to={rp(`/reporting#${p.demo}`)}
                             className="mt-7 inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-500"
                           >
                             Open the sample dashboard

@@ -1,6 +1,7 @@
 import { Mail, Download, MapPin, Phone } from "lucide-react";
 import { Linkedin, Github } from "../components/BrandIcons.jsx";
 import { profile } from "../data/profile.js";
+import { useRole } from "../role.jsx";
 import { PageHeader, Section, Card } from "../components/ui.jsx";
 
 const channels = [
@@ -31,6 +32,7 @@ const channels = [
 ];
 
 export default function Contact() {
+  const role = useRole();
   return (
     <>
       <PageHeader
@@ -72,8 +74,8 @@ export default function Contact() {
               Full career history, skills and education in a single PDF.
             </p>
             <a
-              href={profile.resumePath}
-              download={profile.resumeFileName}
+              href={role.resume.path}
+              download={role.resume.fileName}
               className="mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
             >
               <Download size={16} aria-hidden="true" />
